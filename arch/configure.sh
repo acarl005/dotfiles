@@ -42,7 +42,7 @@ ln -fs "$DIR/applications/hypr-cheatsheet.desktop" ~/.local/share/applications/h
 sudo pacman -Syu kitty ghostty fish neovim man-pages man-db hyprland hyprpm hyprpaper hypridle hyprlock hyprcursor hyprpolkitagent waybar egl-wayland wl-clipboard \
   nwg-dock-hyprland xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk tmux thunar tumbler firefox htop powertop unzip wofi \
   eza ripgrep fd fzf zoxide tldr bat onefetch jq jless starship rustup git-delta ttf-inconsolata ttf-inconsolata-nerd yazi mpv vlc vlc-plugin-ffmpeg less \
-  fastfetch greetd uwsm gnome-themes-extra swaync swayosd gvfs grim slurp blueman wiremix resvg socat python-pipx wf-recorder \
+  fastfetch greetd uwsm gnome-themes-extra swaync swayosd gvfs grim slurp blueman wiremix resvg socat inetutils python-pipx wf-recorder \
   noto-fonts-emoji adobe-source-han-sans-cn-fonts fcitx5 fcitx5-configtool fcitx5-chinese-addons keyd quickshell qt5ct qt6ct gnome-keyring libsecret v4l-utils
 
 # Prevent hyprpolkitagent from hitting start-limit-hit when the Wayland socket closes on logout
@@ -160,6 +160,10 @@ sudo sh -c 'echo MulticastDNS=yes >> /etc/systemd/resolved.conf'
 sudo sh -c 'echo LLMNR=no >> /etc/systemd/resolved.conf'
 sudo sh -c 'echo DNSStubListener=yes >> /etc/systemd/resolved.conf'
 sudo systemctl restart systemd-resolved
+
+# Automatically update timezone when a network connection comes up
+sudo install -Dm755 "$DIR/NetworkManager/dispatcher.d/no-wait.d/09-timezone" /etc/NetworkManager/dispatcher.d/no-wait.d/09-timezone
+sudo systemctl enable --now NetworkManager-dispatcher.service
 
 hyprpm update
 hyprpm add https://github.com/gfhdhytghd/hymission

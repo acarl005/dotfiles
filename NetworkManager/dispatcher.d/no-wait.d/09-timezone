@@ -1,0 +1,44 @@
+#!/bin/sh
+# Automatically update the system timezone when a network connection comes up.
+
+ACTION="$2"
+case "$ACTION" in
+  up) ;;
+  connectivity-change)
+    [ "$CONNECTIVITY_STATE" = "FULL" ] || exit 0
+    ;;
+  *)
+    exit 0
+    ;;
+esac
+
+# Skip if a VPN or WireGuard tunnel is active so we don't adopt the exit node's timezone.
+if /usr/bin/nmcli -t -f TYPE connection show --active 2>/dev/null | grep -Eq '^(vpn|wireguard)$'; then
+  exit 0
+fi
+
+is_valid_tz() {
+  case "$1" in
+    *..*|/*|*/) return 1 ;;
+  esac
+  printf '%s\n' "$1" | grep -Eq '^[A-Za-z0-9_+-]+(/[A-Za-z0-9_+-]+)+$' || return 1
+  [ -f "/usr/share/zoneinfo/$1" ]
+}
+
+tz=""
+for url in "https://ipapi.co/timezone" "https://ipinfo.io/timezone"; do
+  candidate=$(/usr/bin/curl -fsS --connect-timeout 5 --max-time 10 "$url" 2>/dev/null | tr -d '[:space:]')
+  if is_valid_tz "$candidate"; then
+    tz="$candidate"
+    break
+  fi
+done
+
+[ -n "$tz" ] || exit 0
+
+current=$(/usr/bin/timedatectl show -p Timezone --value 2>/dev/null)
+if [ "$tz" != "$current" ]; then
+  if /usr/bin/timedatectl set-timezone "$tz"; then
+    /usr/bin/logger -t nm-timezone "Updated timezone from ${current:-unknown} to $tz"
+  fi
+fi
