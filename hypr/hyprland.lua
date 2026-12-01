@@ -94,7 +94,8 @@ hl.config({
 		inactive_opacity = 0.7,
 
 		blur = {
-			size = 12,
+			size = 6,
+			passes = 3,
 		},
 	},
 
