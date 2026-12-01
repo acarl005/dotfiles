@@ -64,7 +64,7 @@ alias v=$EDITOR
 alias vi=$EDITOR
 alias vim=$EDITOR
 
-export LESS='-miSRXFJ'
+export LESS='-miRXF'
 
 # Colors ls should use for folders, files, symlinks etc, see `man ls` and
 # search for LSCOLORS
@@ -173,7 +173,6 @@ if [[ $(uname -s) = Linux ]]; then
 else
   alias ls='ls -Gp'
 fi
-alias less='less -miJXS'
 # force tmux to use utf8 encoding so emojis and stuff render
 alias tmux='tmux -u'
 # https://askubuntu.com/questions/22037/aliases-not-available-when-using-sudo

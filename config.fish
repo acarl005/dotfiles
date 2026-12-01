@@ -45,7 +45,7 @@ if status is-interactive
   end
 end
 
-set -gx LESS "-miJXS"
+set -gx LESS "-miRXF"
 
 set -gx EDITOR vi
 if type -q nvim

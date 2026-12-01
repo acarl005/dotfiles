@@ -64,6 +64,7 @@ sudo ln -fs "$DIR/keyd/default.conf" /etc/keyd/default.conf
 sudo systemctl enable --now keyd
 
 chsh -s /bin/fish
+starship preset plain-text-symbols -o ~/.config/starship-tty.toml --force
 xdg-mime default nvim.desktop text/plain
 xdg-mime default thunar.desktop inode/directory
 
