@@ -41,7 +41,7 @@ ln -fs "$DIR/applications/hypr-cheatsheet.desktop" ~/.local/share/applications/h
 
 sudo pacman -Syu kitty ghostty fish neovim man-pages man-db hyprland hyprpm hyprpaper hypridle hyprlock hyprcursor hyprpolkitagent waybar egl-wayland wl-clipboard \
   nwg-dock-hyprland xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk tmux thunar tumbler firefox htop powertop unzip wofi \
-  eza ripgrep fd fzf tldr bat onefetch jq jless starship rustup git-delta ttf-inconsolata ttf-inconsolata-nerd yazi mpv vlc vlc-plugin-ffmpeg less \
+  eza ripgrep fd fzf zoxide tldr bat onefetch jq jless starship rustup git-delta ttf-inconsolata ttf-inconsolata-nerd yazi mpv vlc vlc-plugin-ffmpeg less \
   fastfetch greetd uwsm gnome-themes-extra swaync swayosd gvfs grim slurp blueman wiremix resvg socat python-pipx wf-recorder \
   noto-fonts-emoji adobe-source-han-sans-cn-fonts fcitx5 fcitx5-configtool fcitx5-chinese-addons keyd quickshell qt5ct qt6ct gnome-keyring libsecret
 
@@ -164,7 +164,7 @@ cd ~/src
 git clone https://aur.archlinux.org/yay.git
 cd yay
 makepkg -si
-yay -S autojump bibata-cursor-theme-bin sysc-greet-hyprland adwaita-colors-icon-theme pipes-rs lavat-git csakura
+yay -S bibata-cursor-theme-bin sysc-greet-hyprland adwaita-colors-icon-theme pipes-rs lavat-git csakura
 # lavat -g -c ff5ea0 -k bd5eff
 # pipes-rs -p 8 -c ansi
 

@@ -6,7 +6,12 @@ sudo apt-get install -y software-properties-common
 sudo add-apt-repository ppa:aos1/diff-so-fancy
 sudo add-apt-repository ppa:zhangsongcui3371/fastfetch
 sudo apt-get update -y
-sudo apt-get install --ignore-missing -y git ripgrep autojump tldr curl xclip shellcheck fastfetch bat fd-find fzf fish jq diff-so-fancy build-essential ffmpeg unzip pipx
+sudo apt-get install --ignore-missing -y git libsecret-1-0 libsecret-1-dev ripgrep zoxide tldr curl xclip shellcheck fastfetch bat fd-find fzf fish jq diff-so-fancy build-essential ffmpeg unzip pipx
+
+if [ -d /usr/share/doc/git/contrib/credential/libsecret ] && [ ! -x /usr/lib/git-core/git-credential-libsecret ]; then
+  sudo make -C /usr/share/doc/git/contrib/credential/libsecret
+  sudo ln -fs /usr/share/doc/git/contrib/credential/libsecret/git-credential-libsecret /usr/lib/git-core/git-credential-libsecret
+fi
 
 curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo dd of=/usr/share/keyrings/githubcli-archive-keyring.gpg \
   && sudo chmod go+r /usr/share/keyrings/githubcli-archive-keyring.gpg \

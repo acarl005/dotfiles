@@ -153,10 +153,8 @@ alias desk='cd ~/Desktop'
 alias vidu='vi (git du)'
 alias bat=batcat
 
-if test -f "$HOMEBREW_PREFIX/share/autojump/autojump.fish"
-  source "$HOMEBREW_PREFIX/share/autojump/autojump.fish"
-else if test -f /usr/share/autojump/autojump.fish
-  source /usr/share/autojump/autojump.fish
+if type -q zoxide
+  zoxide init fish | source
 end
 
 if command -v fzf >/dev/null

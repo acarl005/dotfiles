@@ -11,12 +11,26 @@
 [delta]
   line-numbers = true
   navigate = true
+  hyperlinks = true
 
 [merge]
-  conflictstyle = diff3
+  conflictstyle = zdiff3
+
+[rerere]
+  enabled = true
+  autoupdate = true
 
 [rebase]
   instructionFormat = ">%h (%an <%ae>) %s"
+  autoSquash = true
+  autoStash = true
+  updateRefs = true
+
+[pull]
+  rebase = true
+
+[commit]
+  verbose = true
 
 [diff]
   algorithm = histogram
@@ -60,7 +74,7 @@
   cob = !git branch | fzf --preview 'git show --color=always {-1}' --bind 'enter:become(git checkout {-1})' --height 40% --layout reverse
   sw = switch
   br = branch
-  re = rebase
+  rb = rebase
   d = diff
   du = diff --diff-filter U --name-only
   pick = cherry-pick
@@ -71,10 +85,10 @@
   psm = "!git push origin $(basename $(git symbolic-ref --short refs/remotes/origin/HEAD))"
   plm = "!git pull origin $(basename $(git symbolic-ref --short refs/remotes/origin/HEAD))"
   ass = "!git add . ; git s"
-  rr = "!git ls-files -dz | xargs -0 git rm"
+  rr = "!git ls-files -dz | xargs -0 -r git rm"
   logo = log --format=\"%C(yellow)%h%Creset%C(auto)%d%Creset %C(cyan)%ad%Creset %C(green)%an%Creset %s\" --date=short
   logout = "!open https://help.github.com/articles/updating-credentials-from-the-osx-keychain/"
-  compare = "!f() { [[ ! $# -eq 1 ]] && echo provide 1 branch name to compare against working branch || git rev-list --left-right --count $1...@; }; f"
+  compare = "!f() { [ \"$#\" -ne 1 ] && echo provide 1 branch name to compare against working branch || git rev-list --left-right --count $1...@; }; f"
   root = "!git rev-parse --show-toplevel"
 
   # lg is now a shortcut for a pretty log with short commit messages
@@ -97,7 +111,7 @@
   email = 2yinyang2@gmail.com
 
 [credential]
-  helper = store
+  helper = "!f() { case \"$(uname -s)\" in Darwin) exec git credential-osxkeychain \"$@\" ;; Linux) exec git credential-libsecret \"$@\" ;; *) exec git credential-manager \"$@\" ;; esac; }; f"
 
 [help]
   autocorrect = prompt

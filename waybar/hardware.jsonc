@@ -22,6 +22,7 @@
   "battery": {
     "format": " {icon} {capacity}%",
     "format-charging": " {icon} {capacity}%󱐋",
+    "tooltip-format": "{timeTo} ({power:.1f} W)",
     "on-click": "ghostty -e sudo powertop",
     "interval": 10,
     "states": {

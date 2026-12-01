@@ -74,7 +74,9 @@ if (Get-Command -Name eza -Type Application -ErrorAction SilentlyContinue) {
 }
 
 Set-Alias -Name gti -Value git
-Set-Alias -Name j -Value Invoke-ZLocation
+if (Get-Command zoxide -ErrorAction SilentlyContinue) {
+  Invoke-Expression (& { (zoxide init powershell | Out-String) })
+}
 
 if (Get-Command -Name yazi -Type Application -ErrorAction SilentlyContinue) {
   function ya {

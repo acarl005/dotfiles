@@ -8,4 +8,7 @@
 --glob=!.svelte-kit/
 --glob=!node_modules/
 --hidden
---type-add=svelte:*.svelte
+--smart-case
+--hyperlink-format=default
+--max-columns=150
+--max-columns-preview

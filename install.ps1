@@ -24,6 +24,7 @@ $packages = @(
     @{Id="sharkdp.fd"; Name="fd"},
     @{Id="sharkdp.bat"; Name="bat"},
     @{Id="junegunn.fzf"; Name="fzf"},
+    @{Id="ajeetdsouza.zoxide"; Name="zoxide"},
     @{Id="eza-community.eza"; Name="eza"},
     @{Id="jqlang.jq"; Name="jq"},
     @{Id="Fastfetch-cli.Fastfetch"; Name="fastfetch"},

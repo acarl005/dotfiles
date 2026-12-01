@@ -2,6 +2,8 @@ font-family = "Inconsolata Nerd Font"
 # Disable font ligatures
 font-feature = "-calt, -liga, -dlig"
 
+shell-integration-features = cursor,sudo,title,ssh-terminfo,ssh-env
+
 keybind = ctrl+shift+left=move_tab:-1
 keybind = ctrl+shift+right=move_tab:+1
 keybind = ctrl+shift+k=clear_screen
@@ -21,8 +23,6 @@ cursor-color = #ff5ea0
 selection-background = #ffbd5e
 
 gtk-custom-css = ./style.css
-
-background-opacity = 0.5
 
 palette = 0=#16181a
 palette = 1=#ff6e5e

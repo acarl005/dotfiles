@@ -31,8 +31,6 @@ if command -v fzf >/dev/null; then
   eval "$(fzf --bash)"
 fi
 
-if [ -f "$HOMEBREW_PREFIX/share/autojump/autojump.bash" ]; then
-  . "$HOMEBREW_PREFIX/share/autojump/autojump.bash"
-elif [ -f /usr/share/autojump/autojump.bash ]; then
-  . /usr/share/autojump/autojump.bash
+if command -v zoxide >/dev/null; then
+  eval "$(zoxide init bash)"
 fi
