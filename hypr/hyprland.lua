@@ -45,6 +45,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("swayosd-server")
 	hl.exec_cmd("qs -c alt-tab")
 	hl.exec_cmd("qs -c cheatsheet -n")
+	hl.exec_cmd("qs -c hud")
 	hl.exec_cmd(
 		'nwg-dock-hyprland -d -hd 0 -i 32 -mb 8 -w 10 -ico "$HOME/.config/nwg-dock-hyprland/grid.svg" -g "wofi org.quickshell quickshell" -c "wofi --allow-images --normal-window --no-actions --show drun"'
 	)

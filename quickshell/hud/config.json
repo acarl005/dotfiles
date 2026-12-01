@@ -1,0 +1,7 @@
+{
+  "pollMs": 2000,
+  "weatherRefreshMin": 20,
+  "units": "C",
+  "weatherLat": null,
+  "weatherLon": null
+}
