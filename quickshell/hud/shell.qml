@@ -526,7 +526,7 @@ ShellRoot {
                 GlowText {
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: 1446
-                    text: " " + root.kernel + "   ·   󰥔 UP " + root.formatUptime(root.uptimeSecs) + "   ·   " + root.osName
+                    text: "󰆧 " + root.kernel + "   ·   󰥔 UP " + root.formatUptime(root.uptimeSecs) + "   ·    " + root.osName
                     color: "#ffe8e5"
                     font.pixelSize: 14
                     font.letterSpacing: 1.6
@@ -635,14 +635,6 @@ ShellRoot {
                             font.family: "Inconsolata Nerd Font"
                             font.pixelSize: 12
                             font.weight: Font.Bold
-                        }
-                        Text {
-                            x: 0; y: 50
-                            text: "sysfs runtime_status only"
-                            color: "#d08fff"
-                            opacity: 0.5
-                            font.family: "Inconsolata Nerd Font"
-                            font.pixelSize: 10
                         }
                     }
                 }

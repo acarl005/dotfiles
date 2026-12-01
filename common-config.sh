@@ -18,14 +18,23 @@ elif command -v brew >/dev/null; then
   eval "$(brew shellenv)"
 fi
 
+if [[ $TERM == linux ]]; then
+  export NO_NERD_FONT=1
+  export STARSHIP_CONFIG="$HOME/.config/starship-tty.toml"
+fi
+
 alias of=onefetch
-alias ff=fastfetch
+if [[ -n "$NO_NERD_FONT" ]]; then
+  alias ff='fastfetch -c ~/.config/fastfetch/clean.jsonc'
+else
+  alias ff=fastfetch
+fi
 # if this is an interactive shell
 if [[ $- =~ "i" ]]; then
   if [ -d .git ] && command -v onefetch >/dev/null && git rev-parse HEAD >/dev/null 2>&1; then
     onefetch
   elif command -v fastfetch >/dev/null; then
-    if [[ $(tty) == /dev/tty* ]] && [[ $(uname -s) = Linux ]]; then
+    if [[ -n "$NO_NERD_FONT" ]]; then
       fastfetch -c ~/.config/fastfetch/clean.jsonc
     else
       fastfetch
@@ -63,7 +72,11 @@ export LSCOLORS=ExGxFxdxCxDxDxaccxaeex
 export LS_COLORS='di=1;34:ln=1;36:so=1;35:pi=33:ex=1;32:bd=1;33:cd=1;33:su=30;42:sg=32:tw=30;44:ow=34'
 
 if command -v eza >/dev/null; then
-  alias ll='eza -al --icons --group-directories-first --sort extension'
+  if [[ -n "$NO_NERD_FONT" ]]; then
+    alias ll='eza -al --group-directories-first --sort extension'
+  else
+    alias ll='eza -al --icons --group-directories-first --sort extension'
+  fi
 elif command -v ls-go >/dev/null; then
   alias ll='ls-go -alLkn'
 else

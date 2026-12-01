@@ -25,6 +25,7 @@ ln -fs "$DIR/.inputrc" ~/.inputrc
 ln -fs "$DIR/.psqlrc" ~/.psqlrc
 ln -fs "$DIR/.pythonrc.py" ~/.pythonrc.py
 ln -fs "$DIR/starship.toml" ~/.config/starship.toml
+ln -fs "$DIR/starship-tty.toml" ~/.config/starship-tty.toml
 ln -fs "$DIR/.bashrc" ~/.bashrc
 ln -fs "$DIR/.tmux.conf" ~/.tmux.conf
 command cp -f "$DIR/.zshrc" ~/.zshrc

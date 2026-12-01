@@ -178,9 +178,11 @@ cd ~/src
 git clone https://aur.archlinux.org/yay.git
 cd yay
 makepkg -si
-yay -S bibata-cursor-theme-bin sysc-greet-hyprland adwaita-colors-icon-theme pipes-rs lavat-git csakura 1password
+yay -S bibata-cursor-theme-bin sysc-greet-hyprland adwaita-colors-icon-theme pipes-rs lavat-git csakura 1password google-chrome
 # lavat -g -c ff5ea0 -k bd5eff
 # pipes-rs -p 8 -c ansi
+
+xdg-settings set default-web-browser google-chrome.desktop
 
 sudo mkdir -p /usr/share/sysc-greet/themes
 sudo cp -f "$DIR/sysc-greet/themes/cyberdream.toml" /usr/share/sysc-greet/themes/cyberdream.toml

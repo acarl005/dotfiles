@@ -47,7 +47,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("qs -c cheatsheet -n")
 	hl.exec_cmd("qs -c hud")
 	hl.exec_cmd(
-		'nwg-dock-hyprland -d -hd 0 -i 32 -mb 8 -w 10 -ico "$HOME/.config/nwg-dock-hyprland/grid.svg" -g "wofi org.quickshell quickshell" -c "wofi --allow-images --normal-window --no-actions --show drun"'
+		'nwg-dock-hyprland -d -hd 0 -i 26 -mb 8 -w 10 -iw "1,2,3,4,5,6,7,8,9,10,special" -ico "$HOME/.config/nwg-dock-hyprland/grid.svg" -g "wofi org.quickshell quickshell" -c "wofi --allow-images --normal-window --no-actions --show drun"'
 	)
 	-- TODO: do this better.
 	-- There's some race condition happening here where the `blueman-applet` depends on something else
@@ -197,12 +197,6 @@ hl.bind("Menu", hl.dsp.exec_cmd(drun), { description = "Application launcher" })
 add_cheatsheet("Applications", mainMod .. " + Space / Menu", "Application launcher")
 bind(
 	"Applications",
-	mainMod .. " + R",
-	hl.dsp.exec_cmd("pidof wofi && killall wofi || " .. menu .. " --show run"),
-	"Run command"
-)
-bind(
-	"Applications",
 	mainMod .. " + F",
 	hl.dsp.exec_cmd(
 		'pidof wofi && killall wofi || xdg-open "$(fd | ' .. menu .. ' --show dmenu --prompt "File search")"'
@@ -210,7 +204,7 @@ bind(
 	"File search"
 )
 bind("Applications", mainMod .. " + E", hl.dsp.exec_cmd("thunar"), "File manager (Thunar)")
-bind("Applications", mainMod .. " + H", hl.dsp.exec_cmd("firefox"), "Browser (Firefox)")
+bind("Applications", mainMod .. " + H", hl.dsp.exec_cmd("google-chrome-stable"), "Browser (Chrome)")
 
 -- Screenshots & Recording
 bind(
@@ -229,11 +223,16 @@ bind(
 	),
 	"Screenshot (region)"
 )
+local wf_recorder_args =
+	'-r 60 -F "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" -p x264-params=fullrange=off:colormatrix=bt709:colorprim=bt709:transfer=bt709'
+
 bind(
 	"Screenshots & Recording",
 	"CTRL + Print",
 	hl.dsp.exec_cmd(
-		"pidof wf-recorder && killall -s SIGINT wf-recorder || (mkdir -p $HOME/pictures/recordings && wf-recorder -f $HOME/pictures/recordings/$(date --iso-8601=seconds).mp4)"
+		"pidof wf-recorder && killall -s SIGINT wf-recorder || (mkdir -p $HOME/pictures/recordings && wf-recorder "
+			.. wf_recorder_args
+			.. " -f $HOME/pictures/recordings/$(date --iso-8601=seconds).mp4)"
 	),
 	"Record screen (toggle)"
 )
@@ -241,7 +240,9 @@ bind(
 	"Screenshots & Recording",
 	"CTRL + SHIFT + Print",
 	hl.dsp.exec_cmd(
-		'pidof wf-recorder && killall -s SIGINT wf-recorder || (mkdir -p $HOME/pictures/recordings && wf-recorder -g "$(slurp)" -f $HOME/pictures/recordings/$(date --iso-8601=seconds).mp4)'
+		"pidof wf-recorder && killall -s SIGINT wf-recorder || (mkdir -p $HOME/pictures/recordings && wf-recorder "
+			.. wf_recorder_args
+			.. ' -g "$(slurp)" -f $HOME/pictures/recordings/$(date --iso-8601=seconds).mp4)'
 	),
 	"Record region (toggle)"
 )
@@ -272,10 +273,6 @@ for i = 1, 10 do
 		{ description = "Move workspace to monitor " .. mon }
 	)
 end
-add_cheatsheet("Workspaces & Monitors", mainMod .. " + 0-9", "Switch to workspace 1-10")
-add_cheatsheet("Workspaces & Monitors", mainMod .. " + SHIFT + 0-9", "Move window to workspace 1-10")
-add_cheatsheet("Workspaces & Monitors", mainMod .. " + CTRL + 0-9", "Move window to monitor 0-9")
-add_cheatsheet("Workspaces & Monitors", mainMod .. " + CTRL + SHIFT + 0-9", "Move workspace to monitor 0-9")
 
 hl.bind(
 	mainMod .. " + SHIFT + up",
@@ -287,7 +284,6 @@ hl.bind(
 	hl.dsp.window.move({ workspace = "+1" }),
 	{ description = "Move window to next workspace" }
 )
-add_cheatsheet("Workspaces & Monitors", mainMod .. " + SHIFT + Up/Down", "Move window to prev/next workspace")
 
 hl.bind(
 	mainMod .. " + CTRL + up",
@@ -299,7 +295,6 @@ hl.bind(
 	hl.dsp.window.move({ monitor = "+1" }),
 	{ description = "Move window to next monitor" }
 )
-add_cheatsheet("Workspaces & Monitors", mainMod .. " + CTRL + Up/Down", "Move window to prev/next monitor")
 
 hl.bind(
 	mainMod .. " + CTRL + SHIFT + up",
@@ -311,6 +306,13 @@ hl.bind(
 	hl.dsp.workspace.move({ monitor = "+1" }),
 	{ description = "Move workspace to next monitor" }
 )
+
+add_cheatsheet("Workspaces & Monitors", mainMod .. " + 0-9", "Switch to workspace 1-10")
+add_cheatsheet("Workspaces & Monitors", mainMod .. " + SHIFT + 0-9", "Move window to workspace 1-10")
+add_cheatsheet("Workspaces & Monitors", mainMod .. " + SHIFT + Up/Down", "Move window to prev/next workspace")
+add_cheatsheet("Workspaces & Monitors", mainMod .. " + CTRL + 0-9", "Move window to monitor 0-9")
+add_cheatsheet("Workspaces & Monitors", mainMod .. " + CTRL + Up/Down", "Move window to prev/next monitor")
+add_cheatsheet("Workspaces & Monitors", mainMod .. " + CTRL + SHIFT + 0-9", "Move workspace to monitor 0-9")
 add_cheatsheet("Workspaces & Monitors", mainMod .. " + CTRL + SHIFT + Up/Down", "Move workspace to prev/next monitor")
 
 -- Scroll through existing workspaces with mainMod + scroll

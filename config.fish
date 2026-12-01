@@ -14,20 +14,29 @@ if test -x /opt/homebrew/bin/brew
   eval (/opt/homebrew/bin/brew shellenv)
 end
 
+if test "$TERM" = linux
+  set -gx NO_NERD_FONT 1
+  set -gx STARSHIP_CONFIG ~/.config/starship-tty.toml
+end
+
 if status is-interactive
-  alias ff=fastfetch
+  if set -q NO_NERD_FONT
+    alias ff='fastfetch -c ~/.config/fastfetch/clean.jsonc'
+  else
+    alias ff=fastfetch
+  end
   alias of=onefetch
-  if type -q starship && begin; not string match '/dev/tty*' (tty) >/dev/null || test (uname) != Linux; end
+  if type -q starship
     starship init fish | source
     starship completions fish | source
   end
   if test -d .git && type -q onefetch
     onefetch
   else if type -q fastfetch
-    if not string match '/dev/tty*' (tty) >/dev/null
-      fastfetch
-    else
+    if set -q NO_NERD_FONT
       fastfetch -c ~/.config/fastfetch/clean.jsonc
+    else
+      fastfetch
     end
   else if type -q pfetch
     # I disabled "packages"
@@ -55,7 +64,11 @@ alias vi=$EDITOR
 alias vim=$EDITOR
 
 if type -q eza
-  alias ll='eza -al --icons --group-directories-first --sort extension'
+  if set -q NO_NERD_FONT
+    alias ll='eza -al --group-directories-first --sort extension'
+  else
+    alias ll='eza -al --icons --group-directories-first --sort extension'
+  end
 else if type -q ls-go
   alias ll='ls-go -alLkn'
 else

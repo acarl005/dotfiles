@@ -63,26 +63,63 @@ Canvas {
         strokePath(ctx, [[1280, 840], [1280, 866]], "#ffffff", 1.1, 0.8);
         strokePath(ctx, [[1280, 330], [1280, 304]], "#ffffff", 1.1, 0.8);
 
-        // Leader lines & wing deck rails
-        const railLeft = ctx.createLinearGradient(48, 0, 855, 0);
-        railLeft.addColorStop(0.0, "rgba(208, 143, 255, 0.08)");
-        railLeft.addColorStop(0.35, "rgba(208, 143, 255, 0.45)");
-        railLeft.addColorStop(1.0, "rgba(255, 110, 94, 0.65)");
+        // Leader lines & wing deck rails (red/coral outside -> magenta/lavender inside)
+        const railLeft = ctx.createLinearGradient(48, 0, 1004, 0);
+        railLeft.addColorStop(0.0, "rgba(255, 110, 94, 0.55)");
+        railLeft.addColorStop(0.5, "rgba(208, 143, 255, 0.50)");
+        railLeft.addColorStop(1.0, "rgba(189, 94, 255, 0.72)");
 
-        const railRight = ctx.createLinearGradient(1705, 0, 2512, 0);
-        railRight.addColorStop(0.0, "rgba(255, 110, 94, 0.65)");
-        railRight.addColorStop(0.65, "rgba(208, 143, 255, 0.45)");
-        railRight.addColorStop(1.0, "rgba(208, 143, 255, 0.08)");
+        const railRight = ctx.createLinearGradient(1556, 0, 2512, 0);
+        railRight.addColorStop(0.0, "rgba(189, 94, 255, 0.72)");
+        railRight.addColorStop(0.5, "rgba(208, 143, 255, 0.50)");
+        railRight.addColorStop(1.0, "rgba(255, 110, 94, 0.55)");
 
         ctx.save();
         ctx.shadowColor = "rgba(208, 143, 255, 0.55)";
         ctx.shadowBlur = 4;
-        strokePath(ctx, [[855,775],[650,980],[650,1125],[70,1125],[48,1147]], railLeft, 1.6, 1.0);
+        strokePath(ctx, [[855,775],[650,980],[650,1125],[70,1125]], railLeft, 1.6, 1.0);
+        ctx.save();
+        ctx.strokeStyle = railLeft;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(70, 1125);
+        ctx.quadraticCurveTo(48, 1125, 48, 1147);
+        ctx.stroke();
+        ctx.restore();
         strokePath(ctx, [[835,730],[610,955],[430,955],[385,1000],[385,1125]], colLavender, 1.0, 0.25);
-        strokePath(ctx, [[1705,775],[1910,980],[1910,1125],[2490,1125],[2512,1147]], railRight, 1.6, 1.0);
+        strokePath(ctx, [[1705,775],[1910,980],[1910,1125],[2490,1125]], railRight, 1.6, 1.0);
+        ctx.save();
+        ctx.strokeStyle = railRight;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(2490, 1125);
+        ctx.quadraticCurveTo(2512, 1125, 2512, 1147);
+        ctx.stroke();
+        ctx.restore();
         strokePath(ctx, [[1725,730],[1950,955],[2130,955],[2175,1000],[2175,1125]], colLavender, 1.0, 0.25);
-        strokePath(ctx, [[48,1532],[70,1554],[915,1554],[950,1519]], railLeft, 1.4, 0.70);
-        strokePath(ctx, [[2512,1532],[2490,1554],[1645,1554],[1610,1519]], railRight, 1.4, 0.70);
+
+        // Straight bottom wing rails terminating in circular side arcs flanking the dock
+        ctx.save();
+        ctx.strokeStyle = railLeft;
+        ctx.lineWidth = 1.4;
+        ctx.globalAlpha = 0.72;
+        ctx.beginPath();
+        ctx.moveTo(48, 1532);
+        ctx.quadraticCurveTo(48, 1554, 70, 1554);
+        ctx.lineTo(992, 1554);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        ctx.strokeStyle = railRight;
+        ctx.lineWidth = 1.4;
+        ctx.globalAlpha = 0.72;
+        ctx.beginPath();
+        ctx.moveTo(2512, 1532);
+        ctx.quadraticCurveTo(2512, 1554, 2490, 1554);
+        ctx.lineTo(1568, 1554);
+        ctx.stroke();
+        ctx.restore();
         strokePath(ctx, [[960,775],[1030,845],[1140,845]], colLavender, 1.0, 0.22);
         strokePath(ctx, [[1600,775],[1530,845],[1420,845]], colLavender, 1.0, 0.22);
         strokePath(ctx, [[1065,916],[1105,916]], colLavender, 1.2, 0.38);
@@ -134,14 +171,22 @@ Canvas {
             );
         }
 
-        // Dock cradle
+        // Circular side arcs centered on y=1554 flanking the rounded ends of the dock
         ctx.save();
-        ctx.shadowColor = "rgba(208, 143, 255, 0.55)";
+        ctx.shadowColor = "rgba(189, 94, 255, 0.55)";
         ctx.shadowBlur = 4;
-        strokePath(ctx, [[960,1519],[988,1488],[1572,1488],[1600,1519]], colLavender, 1.6, 0.52);
-        strokePath(ctx, [[1200,1488],[1360,1488]], colCoral, 2.5, 0.95);
-        strokePath(ctx, [[976,1576],[960,1560],[960,1519]], colLavender, 1.3, 0.32);
-        strokePath(ctx, [[1584,1576],[1600,1560],[1600,1519]], colLavender, 1.3, 0.32);
+        ctx.strokeStyle = "#bd5eff";
+        ctx.lineWidth = 1.6;
+        ctx.globalAlpha = 0.72;
+        ctx.lineCap = "round";
+
+        ctx.beginPath();
+        ctx.arc(1030, 1554, 38, Math.PI * 0.79, Math.PI * 1.21, false);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(1530, 1554, 38, -Math.PI * 0.21, Math.PI * 0.21, false);
+        ctx.stroke();
         ctx.restore();
     }
 }

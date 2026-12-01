@@ -21,7 +21,7 @@ for _ in $(seq 1 11); do
   ARG="${ARG}/.."
 done
 
-if command -v starship >/dev/null && { [[ $(tty) != /dev/tty* ]] || [[ $(uname) != Linux ]]; }; then
+if command -v starship >/dev/null; then
   eval "$(starship init bash)"
   eval "$(starship completions bash)"
 fi

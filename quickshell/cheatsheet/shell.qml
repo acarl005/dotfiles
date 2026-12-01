@@ -100,6 +100,43 @@ ShellRoot {
         }
     }
 
+    component KeyCaps: Row {
+        id: keyCaps
+        property string keys: ""
+        spacing: 4
+
+        Repeater {
+            model: root.tokenizeKeys(keyCaps.keys)
+
+            Rectangle {
+                id: keyPill
+                required property var modelData
+                height: 22
+                implicitWidth: modelData.isSep
+                               ? keyLabel.implicitWidth + 2
+                               : keyLabel.implicitWidth + 10
+                radius: 4
+                color: modelData.isSep
+                       ? "transparent"
+                       : (modelData.isMod ? root.colModBg : root.colKeyBg)
+                border.width: modelData.isSep ? 0 : 1
+                border.color: modelData.isMod ? root.colModBorder : root.colKeyBorder
+
+                Text {
+                    id: keyLabel
+                    anchors.centerIn: parent
+                    text: keyPill.modelData.text
+                    color: keyPill.modelData.isSep
+                           ? root.colSubtext
+                           : (keyPill.modelData.isMod ? root.colModText : root.colText)
+                    font.family: root.fontFamily
+                    font.pixelSize: 12
+                    font.bold: keyPill.modelData.isMod
+                }
+            }
+        }
+    }
+
     function open() {
         cheatsheetFile.reload();
         root.searchQuery = "";
@@ -519,11 +556,30 @@ ShellRoot {
                         Layout.fillWidth: true
                     }
 
-                    Text {
-                        text: "Esc or Super + / to close"
-                        color: root.colSubtext
-                        font.family: root.fontFamily
-                        font.pixelSize: 13
+                    RowLayout {
+                        spacing: 6
+
+                        KeyCaps {
+                            keys: "Esc"
+                        }
+
+                        Text {
+                            text: "or"
+                            color: root.colSubtext
+                            font.family: root.fontFamily
+                            font.pixelSize: 13
+                        }
+
+                        KeyCaps {
+                            keys: "Super + /"
+                        }
+
+                        Text {
+                            text: "to close"
+                            color: root.colSubtext
+                            font.family: root.fontFamily
+                            font.pixelSize: 13
+                        }
                     }
                 }
 
@@ -644,40 +700,9 @@ ShellRoot {
                                                     spacing: 10
 
                                                     // Keycap pills
-                                                    Row {
+                                                    KeyCaps {
                                                         Layout.alignment: Qt.AlignVCenter
-                                                        spacing: 4
-
-                                                        Repeater {
-                                                            model: root.tokenizeKeys(bindRow.modelData.keys)
-
-                                                            Rectangle {
-                                                                id: keyPill
-                                                                required property var modelData
-                                                                height: 22
-                                                                implicitWidth: modelData.isSep
-                                                                               ? keyLabel.implicitWidth + 2
-                                                                               : keyLabel.implicitWidth + 10
-                                                                radius: 4
-                                                                color: modelData.isSep
-                                                                       ? "transparent"
-                                                                       : (modelData.isMod ? root.colModBg : root.colKeyBg)
-                                                                border.width: modelData.isSep ? 0 : 1
-                                                                border.color: modelData.isMod ? root.colModBorder : root.colKeyBorder
-
-                                                                Text {
-                                                                    id: keyLabel
-                                                                    anchors.centerIn: parent
-                                                                    text: keyPill.modelData.text
-                                                                    color: keyPill.modelData.isSep
-                                                                           ? root.colSubtext
-                                                                           : (keyPill.modelData.isMod ? root.colModText : root.colText)
-                                                                    font.family: root.fontFamily
-                                                                    font.pixelSize: 12
-                                                                    font.bold: keyPill.modelData.isMod
-                                                                }
-                                                            }
-                                                        }
+                                                        keys: bindRow.modelData.keys
                                                     }
 
                                                     // Description
