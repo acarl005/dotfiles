@@ -18,6 +18,7 @@ ShellRoot {
     id: root
 
     property string hostname: "zephy"
+    property string osName: "LINUX"
     property string kernel: "linux"
     property int uptimeSecs: 0
     property real cpuTotal: 0
@@ -145,7 +146,8 @@ ShellRoot {
             onRead: data => {
                 try {
                     const d = JSON.parse(data);
-                    root.hostname = (d.hostname || "zephy").toUpperCase();
+                    root.hostname = (d.hostname || "linux").toUpperCase();
+                    root.osName = (d.os || "linux").toUpperCase();
                     root.kernel = d.kernel || "";
                     root.uptimeSecs = d.uptime || 0;
                     root.cpuTotal = d.cpu || 0;
@@ -524,7 +526,7 @@ ShellRoot {
                 GlowText {
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: 1446
-                    text: " " + root.kernel + "   ·   󰥔 UP " + root.formatUptime(root.uptimeSecs) + "   ·   ARCH LINUX"
+                    text: " " + root.kernel + "   ·   󰥔 UP " + root.formatUptime(root.uptimeSecs) + "   ·   " + root.osName
                     color: "#ffe8e5"
                     font.pixelSize: 14
                     font.letterSpacing: 1.6

@@ -357,6 +357,22 @@ fn read_battery(bat_dir: &Option<PathBuf>) -> (u64, String, f64) {
     (pct, status, power_w)
 }
 
+fn read_os_name() -> String {
+    let Ok(content) = fs::read_to_string("/etc/os-release") else {
+        return "Linux".to_string();
+    };
+    let mut name = None;
+    let mut pretty = None;
+    for line in content.lines() {
+        if let Some(v) = line.strip_prefix("NAME=") {
+            name = Some(v.trim_matches('"').trim_matches('\'').to_string());
+        } else if let Some(v) = line.strip_prefix("PRETTY_NAME=") {
+            pretty = Some(v.trim_matches('"').trim_matches('\'').to_string());
+        }
+    }
+    name.or(pretty).unwrap_or_else(|| "Linux".to_string())
+}
+
 fn read_uptime_secs() -> u64 {
     fs::read_to_string("/proc/uptime")
         .ok()
@@ -374,9 +390,10 @@ fn main() {
         .and_then(|w| w[1].parse().ok())
         .unwrap_or(2000);
 
-    let hostname = read_trimmed(Path::new("/etc/hostname")).unwrap_or_else(|| "arch".to_string());
+    let hostname = read_trimmed(Path::new("/etc/hostname")).unwrap_or_else(|| "linux".to_string());
     let kernel =
         read_trimmed(Path::new("/proc/sys/kernel/osrelease")).unwrap_or_else(|| "linux".to_string());
+    let os_name = read_os_name();
     let sensors = discover_sensors();
 
     // Pause/resume gate controlled via stdin lines ("pause" / "resume")
@@ -514,8 +531,9 @@ fn main() {
 
         let _ = write!(
             out,
-            "{{\"hostname\":\"{}\",\"kernel\":\"{}\",\"uptime\":{},\"cpu\":{:.1},\"cpu_ghz\":{:.2},\"cpu_temp\":{:.1},\"cores\":[",
+            "{{\"hostname\":\"{}\",\"os\":\"{}\",\"kernel\":\"{}\",\"uptime\":{},\"cpu\":{:.1},\"cpu_ghz\":{:.2},\"cpu_temp\":{:.1},\"cores\":[",
             json_escape(&hostname),
+            json_escape(&os_name),
             json_escape(&kernel),
             uptime,
             cpu_total,
