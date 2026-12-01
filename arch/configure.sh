@@ -141,7 +141,14 @@ fi
 sudo systemctl enable --now blueman-mechanism.service
 sudo systemctl enable --now bluetooth
 sudo systemctl enable --now swayosd-libinput-backend.service
-sudo systemctl enable --now power-profiles-daemon.service
+if [ -d /sys/module/asus_nb_wmi ]; then
+  sudo pacman -S --needed asusctl rog-control-center
+  sudo systemctl disable --now power-profiles-daemon.service 2>/dev/null || true
+  sudo systemctl start asusd.service
+else
+  sudo pacman -S --needed power-profiles-daemon
+  sudo systemctl enable --now power-profiles-daemon.service
+fi
 if pacman -Qq thermald >/dev/null 2>&1; then
   sudo systemctl enable --now thermald.service
 fi
@@ -168,6 +175,12 @@ yay -S bibata-cursor-theme-bin sysc-greet-hyprland adwaita-colors-icon-theme pip
 # lavat -g -c ff5ea0 -k bd5eff
 # pipes-rs -p 8 -c ansi
 
+sudo mkdir -p /usr/share/sysc-greet/themes
+sudo cp -f "$DIR/sysc-greet/themes/cyberdream.toml" /usr/share/sysc-greet/themes/cyberdream.toml
+
+gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
+gsettings set org.gnome.desktop.interface icon-theme 'Adwaita-pink'
+
 ir_cam=""
 for dev in /dev/v4l/by-path/*-video-index0; do
   [ -e "$dev" ] || continue
@@ -183,18 +196,12 @@ if [ -n "$ir_cam" ]; then
     sudo howdy download-models
   fi
   sudo howdy set device_path "$ir_cam"
-  if ! grep -q "pam_howdy.so" /etc/pam.d/hyprlock; then
-    sudo cp -f "$DIR/pam.d/hyprlock" /etc/pam.d/hyprlock
+  sudo cp -f "$DIR/pam.d/hyprlock" /etc/pam.d/hyprlock
+  sudo cp -f "$DIR/pam.d/polkit-1" /etc/pam.d/polkit-1
+  sudo systemctl daemon-reload
+
+  read -rp "Enroll your face with Howdy now? [y/N] " enroll_face
+  if [[ "$enroll_face" =~ ^[Yy]([Ee][Ss])?$ ]]; then
+    sudo howdy add
   fi
-  if [ ! -f /etc/pam.d/polkit-1 ] || ! grep -q "pam_howdy.so" /etc/pam.d/polkit-1; then
-    sudo cp -f "$DIR/pam.d/polkit-1" /etc/pam.d/polkit-1
-    sudo systemctl daemon-reload
-  fi
-  echo "NOTE: IR camera configured for Howdy ($ir_cam). Run 'sudo howdy add' to enroll your face."
 fi
-
-sudo mkdir -p /usr/share/sysc-greet/themes
-sudo cp -f "$DIR/sysc-greet/themes/cyberdream.toml" /usr/share/sysc-greet/themes/cyberdream.toml
-
-gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
-gsettings set org.gnome.desktop.interface icon-theme 'Adwaita-pink'
