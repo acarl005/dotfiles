@@ -1,0 +1,6 @@
+# PAM configuration file for hyprlock
+# the 'login' configuration file (see /etc/pam.d/login)
+
+auth        sufficient  pam_unix.so try_first_pass nullok
+auth        sufficient  pam_howdy.so
+auth        include     login

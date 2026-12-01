@@ -43,7 +43,7 @@ sudo pacman -Syu kitty ghostty fish neovim man-pages man-db hyprland hyprpm hypr
   nwg-dock-hyprland xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk tmux thunar tumbler firefox htop powertop unzip wofi \
   eza ripgrep fd fzf zoxide tldr bat onefetch jq jless starship rustup git-delta ttf-inconsolata ttf-inconsolata-nerd yazi mpv vlc vlc-plugin-ffmpeg less \
   fastfetch greetd uwsm gnome-themes-extra swaync swayosd gvfs grim slurp blueman wiremix resvg socat python-pipx wf-recorder \
-  noto-fonts-emoji adobe-source-han-sans-cn-fonts fcitx5 fcitx5-configtool fcitx5-chinese-addons keyd quickshell qt5ct qt6ct gnome-keyring libsecret
+  noto-fonts-emoji adobe-source-han-sans-cn-fonts fcitx5 fcitx5-configtool fcitx5-chinese-addons keyd quickshell qt5ct qt6ct gnome-keyring libsecret v4l-utils
 
 # Prevent hyprpolkitagent from hitting start-limit-hit when the Wayland socket closes on logout
 mkdir -p ~/.config/systemd/user/hyprpolkitagent.service.d
@@ -167,6 +167,31 @@ makepkg -si
 yay -S bibata-cursor-theme-bin sysc-greet-hyprland adwaita-colors-icon-theme pipes-rs lavat-git csakura
 # lavat -g -c ff5ea0 -k bd5eff
 # pipes-rs -p 8 -c ansi
+
+ir_cam=""
+for dev in /dev/v4l/by-path/*-video-index0; do
+  [ -e "$dev" ] || continue
+  if v4l2-ctl --device="$dev" --list-formats 2>/dev/null | grep -q "'GREY'"; then
+    ir_cam="$dev"
+    break
+  fi
+done
+
+if [ -n "$ir_cam" ]; then
+  yay -S --needed howdy-next
+  if [ -z "$(ls -A /usr/share/howdy/models 2>/dev/null)" ]; then
+    sudo howdy download-models
+  fi
+  sudo howdy set device_path "$ir_cam"
+  if ! grep -q "pam_howdy.so" /etc/pam.d/hyprlock; then
+    sudo cp -f "$DIR/pam.d/hyprlock" /etc/pam.d/hyprlock
+  fi
+  if [ ! -f /etc/pam.d/polkit-1 ] || ! grep -q "pam_howdy.so" /etc/pam.d/polkit-1; then
+    sudo cp -f "$DIR/pam.d/polkit-1" /etc/pam.d/polkit-1
+    sudo systemctl daemon-reload
+  fi
+  echo "NOTE: IR camera configured for Howdy ($ir_cam). Run 'sudo howdy add' to enroll your face."
+fi
 
 sudo mkdir -p /usr/share/sysc-greet/themes
 sudo cp -f "$DIR/sysc-greet/themes/cyberdream.toml" /usr/share/sysc-greet/themes/cyberdream.toml
