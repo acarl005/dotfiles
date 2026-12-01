@@ -81,8 +81,8 @@ Canvas {
         strokePath(ctx, [[835,730],[610,955],[430,955],[385,1000],[385,1125]], colLavender, 1.0, 0.25);
         strokePath(ctx, [[1705,775],[1910,980],[1910,1125],[2490,1125],[2512,1147]], railRight, 1.6, 1.0);
         strokePath(ctx, [[1725,730],[1950,955],[2130,955],[2175,1000],[2175,1125]], colLavender, 1.0, 0.25);
-        strokePath(ctx, [[48,1532],[70,1554],[875,1554],[910,1519]], railLeft, 1.4, 0.70);
-        strokePath(ctx, [[2512,1532],[2490,1554],[1685,1554],[1650,1519]], railRight, 1.4, 0.70);
+        strokePath(ctx, [[48,1532],[70,1554],[915,1554],[950,1519]], railLeft, 1.4, 0.70);
+        strokePath(ctx, [[2512,1532],[2490,1554],[1645,1554],[1610,1519]], railRight, 1.4, 0.70);
         strokePath(ctx, [[960,775],[1030,845],[1140,845]], colLavender, 1.0, 0.22);
         strokePath(ctx, [[1600,775],[1530,845],[1420,845]], colLavender, 1.0, 0.22);
         strokePath(ctx, [[1065,916],[1105,916]], colLavender, 1.2, 0.38);
@@ -138,10 +138,10 @@ Canvas {
         ctx.save();
         ctx.shadowColor = "rgba(208, 143, 255, 0.55)";
         ctx.shadowBlur = 4;
-        strokePath(ctx, [[920,1519],[948,1488],[1612,1488],[1640,1519]], colLavender, 1.6, 0.52);
+        strokePath(ctx, [[960,1519],[988,1488],[1572,1488],[1600,1519]], colLavender, 1.6, 0.52);
         strokePath(ctx, [[1200,1488],[1360,1488]], colCoral, 2.5, 0.95);
-        strokePath(ctx, [[936,1576],[920,1560],[920,1519]], colLavender, 1.3, 0.32);
-        strokePath(ctx, [[1624,1576],[1640,1560],[1640,1519]], colLavender, 1.3, 0.32);
+        strokePath(ctx, [[976,1576],[960,1560],[960,1519]], colLavender, 1.3, 0.32);
+        strokePath(ctx, [[1584,1576],[1600,1560],[1600,1519]], colLavender, 1.3, 0.32);
         ctx.restore();
     }
 }

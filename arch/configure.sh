@@ -32,6 +32,8 @@ ln -s "$DIR/qt" ~/.config/qt6ct
 ln -s "$DIR/quickshell" ~/.config/quickshell
 [ -L ~/.config/nwg-dock-hyprland ] && rm ~/.config/nwg-dock-hyprland
 ln -s "$DIR/nwg-dock-hyprland" ~/.config/nwg-dock-hyprland
+mkdir -p ~/.cache
+ln -fs "$DIR/nwg-dock-hyprland/pinned" ~/.cache/nwg-dock-pinned
 [ -L ~/.config/wireplumber ] && rm ~/.config/wireplumber
 ln -s "$DIR/wireplumber" ~/.config/wireplumber
 
@@ -42,8 +44,8 @@ ln -fs "$DIR/applications/hypr-cheatsheet.desktop" ~/.local/share/applications/h
 sudo pacman -Syu kitty ghostty fish neovim man-pages man-db hyprland hyprpm hyprpaper hypridle hyprlock hyprcursor hyprpolkitagent waybar egl-wayland wl-clipboard \
   nwg-dock-hyprland xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk tmux thunar tumbler firefox htop powertop unzip wofi \
   eza ripgrep fd fzf zoxide tldr bat onefetch jq jless starship rustup git-delta ttf-inconsolata ttf-inconsolata-nerd yazi mpv vlc vlc-plugin-ffmpeg less \
-  fastfetch greetd uwsm gnome-themes-extra swaync swayosd gvfs grim slurp blueman wiremix resvg socat inetutils python-pipx wf-recorder \
-  noto-fonts-emoji adobe-source-han-sans-cn-fonts fcitx5 fcitx5-configtool fcitx5-chinese-addons keyd quickshell qt5ct qt6ct gnome-keyring libsecret v4l-utils
+  fastfetch greetd uwsm gnome-themes-extra swaync swayosd gvfs grim slurp blueman wiremix resvg socat inetutils python-pipx wf-recorder spotify-launcher \
+  noto-fonts-emoji adobe-source-han-sans-cn-fonts fcitx5 fcitx5-configtool fcitx5-chinese-addons keyd quickshell cava qt5ct qt6ct gnome-keyring libsecret v4l-utils
 
 # Prevent hyprpolkitagent from hitting start-limit-hit when the Wayland socket closes on logout
 mkdir -p ~/.config/systemd/user/hyprpolkitagent.service.d
@@ -68,6 +70,7 @@ xdg-mime default thunar.desktop inode/directory
 rustup default stable
 cargo install --locked mdcat rusty-rain
 # rusty-rain -s -g classic
+cargo build --release --manifest-path "$DIR/quickshell/hud/telemetry/Cargo.toml"
 
 # Unfortunate hack that is necessary for opening `.desktop` files where `Terminal=true`.
 sudo ln -fs /usr/bin/ghostty /usr/bin/gnome-terminal
@@ -175,7 +178,7 @@ cd ~/src
 git clone https://aur.archlinux.org/yay.git
 cd yay
 makepkg -si
-yay -S bibata-cursor-theme-bin sysc-greet-hyprland adwaita-colors-icon-theme pipes-rs lavat-git csakura
+yay -S bibata-cursor-theme-bin sysc-greet-hyprland adwaita-colors-icon-theme pipes-rs lavat-git csakura 1password
 # lavat -g -c ff5ea0 -k bd5eff
 # pipes-rs -p 8 -c ansi
 
