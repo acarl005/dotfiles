@@ -1,0 +1,4 @@
+#!/bin/sh
+# Shadow brightnessctl for swayosd-server so it falls back to its built-in blight backend
+# (which prioritizes intel_backlight over nvidia_0).
+exit 1

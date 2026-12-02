@@ -13,9 +13,14 @@
   background: alpha(#000000, 0.5);
 }
 
+tabbar tabbox > tabboxchild {
+  border-radius: 999px;
+}
+
 tab {
   color: @text;
   font-family: "Inconsolata Nerd Font";
+  border-radius: 999px;
   text-shadow:
     0px 0px 4px @red,
     0px 0px 8px @brightRed;

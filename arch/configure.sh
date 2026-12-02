@@ -42,16 +42,11 @@ ln -fs "$DIR/applications/nvim.desktop" ~/.local/share/applications/nvim.desktop
 ln -fs "$DIR/applications/hypr-cheatsheet.desktop" ~/.local/share/applications/hypr-cheatsheet.desktop
 
 sudo pacman -Syu kitty ghostty fish neovim man-pages man-db hyprland hyprpm hyprpaper hypridle hyprlock hyprcursor hyprpolkitagent waybar egl-wayland wl-clipboard \
-  nwg-dock-hyprland xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk tmux thunar tumbler firefox htop powertop unzip wofi \
+  nwg-dock-hyprland xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk tmux thunar tumbler firefox htop powertop brightnessctl unzip wofi \
   eza ripgrep fd fzf zoxide tldr bat onefetch jq jless starship rustup git-delta ttf-inconsolata ttf-inconsolata-nerd yazi mpv vlc vlc-plugin-ffmpeg less \
-  fastfetch greetd uwsm gnome-themes-extra swaync swayosd gvfs grim slurp blueman wiremix resvg socat inetutils python-pipx wf-recorder spotify-launcher \
+  fastfetch greetd gnome-themes-extra swaync swayosd gvfs grim slurp blueman wiremix resvg socat inetutils python-pipx wf-recorder spotify-launcher \
   noto-fonts-emoji adobe-source-han-sans-cn-fonts fcitx5 fcitx5-configtool fcitx5-chinese-addons keyd quickshell cava qt5ct qt6ct gnome-keyring libsecret v4l-utils
 
-# Prevent hyprpolkitagent from hitting start-limit-hit when the Wayland socket closes on logout
-mkdir -p ~/.config/systemd/user/hyprpolkitagent.service.d
-printf "[Unit]\nStartLimitIntervalSec=0\n\n[Service]\nRestartSec=2\n" > ~/.config/systemd/user/hyprpolkitagent.service.d/override.conf
-systemctl --user daemon-reload
-systemctl --user enable --now hyprpolkitagent.service
 systemctl --user enable --now gnome-keyring-daemon.socket
 
 # Auto-unlock gnome-keyring at login via greetd PAM

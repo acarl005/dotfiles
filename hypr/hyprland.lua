@@ -35,6 +35,8 @@ require("power").setup(displays.find_builtin)
 -- See https://wiki.hypr.land/configuring/core/autostart/
 
 hl.on("hyprland.start", function()
+	hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
+	hl.exec_cmd("/usr/lib/hyprpolkitagent/hyprpolkitagent")
 	hl.exec_cmd("hyprpm reload -n")
 	hl.exec_cmd("hyprpaper")
 	hl.exec_cmd("waybar")
@@ -42,7 +44,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("hypridle")
 	hl.exec_cmd("$HOME/.config/hypr/scripts/upower-watch.sh")
 	hl.exec_cmd("swaync")
-	hl.exec_cmd("swayosd-server")
+	hl.exec_cmd('PATH="$HOME/.config/swayosd/bin:$PATH" swayosd-server')
 	hl.exec_cmd("qs -c alt-tab")
 	hl.exec_cmd("qs -c cheatsheet -n")
 	hl.exec_cmd("qs -c hud")
@@ -409,6 +411,24 @@ hl.bind(
 	"XF86MonBrightnessDown",
 	hl.dsp.exec_cmd("swayosd-client --brightness lower"),
 	{ locked = true, repeating = true, description = "Brightness down" }
+)
+local function kbd_backlight(delta)
+	return hl.dsp.exec_cmd(
+		"brightnessctl -d '*kbd_backlight' set "
+			.. delta
+			.. " && swayosd-client --custom-icon keyboard-brightness-symbolic --custom-segmented-progress \"$(brightnessctl -d '*kbd_backlight' get):$(brightnessctl -d '*kbd_backlight' max)\""
+	)
+end
+
+hl.bind(
+	"XF86KbdBrightnessUp",
+	kbd_backlight("1+"),
+	{ locked = true, repeating = true, description = "Keyboard brightness up" }
+)
+hl.bind(
+	"XF86KbdBrightnessDown",
+	kbd_backlight("1-"),
+	{ locked = true, repeating = true, description = "Keyboard brightness down" }
 )
 
 -- Requires playerctl
