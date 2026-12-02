@@ -40,6 +40,7 @@ ShellRoot {
     property int batPct: 100
     property string batStatus: "Discharging"
     property string dgpuStatus: "suspended"
+    property string dgpuState: "D3cold"
 
     property real rxMbs: 0
     property real txMbs: 0
@@ -169,6 +170,7 @@ ShellRoot {
                     root.batPct = d.bat_pct !== undefined ? d.bat_pct : 100;
                     root.batStatus = d.bat_status || "Unknown";
                     root.dgpuStatus = d.dgpu || "suspended";
+                    root.dgpuState = d.dgpu_state || (root.dgpuStatus === "active" ? "D0" : "D3cold");
 
                     root.rxMbs = d.rx_mbs || 0;
                     root.txMbs = d.tx_mbs || 0;
@@ -608,6 +610,7 @@ ShellRoot {
                     }
 
                     Item {
+                        id: dgpuItem
                         x: 0
                         y: 250
                         width: 212
@@ -617,19 +620,43 @@ ShellRoot {
                             x: 0; y: 0; width: 212; height: 1
                             color: "#d08fff"; opacity: 0.3
                         }
-                        readonly property bool isAwake: root.dgpuStatus === "active"
-                        Text {
+                        readonly property string stateKey: root.dgpuState.toLowerCase()
+                        readonly property bool isAwake: stateKey === "d0" || root.dgpuStatus === "active"
+                        readonly property string stateLabel: root.dgpuState.toUpperCase()
+                        readonly property color stateColor: {
+                            switch (stateKey) {
+                            case "d0":     return "#ff6e5e"; // Cyberdream red
+                            case "d1":     return "#ffbd5e"; // Cyberdream orange
+                            case "d2":     return "#f1ff5e"; // Cyberdream yellow
+                            case "d3hot":  return "#ff5ea0"; // Cyberdream pink
+                            case "d3cold": return "#5eff6c"; // Cyberdream green
+                            default:       return "#d08fff";
+                            }
+                        }
+                        Row {
                             x: 0; y: 12
-                            text: parent.isAwake ? "󰢮 dGPU · ACTIVE" : "󰢮 dGPU · D3COLD"
-                            color: parent.isAwake ? "#ff9a8f" : "#d08fff"
-                            font.family: "Inconsolata Nerd Font"
-                            font.pixelSize: 13
-                            font.weight: Font.Bold
-                            font.letterSpacing: 1.4
+                            Text {
+                                text: "󰢮 dGPU · "
+                                color: "#ffffff"
+                                font.family: "Inconsolata Nerd Font"
+                                font.pixelSize: 13
+                                font.weight: Font.Bold
+                                font.letterSpacing: 1.4
+                            }
+                            Text {
+                                text: dgpuItem.stateLabel
+                                color: dgpuItem.stateColor
+                                font.family: "Inconsolata Nerd Font"
+                                font.pixelSize: 13
+                                font.weight: Font.Bold
+                                font.letterSpacing: 1.4
+                            }
                         }
                         Text {
                             x: 0; y: 34
-                            text: parent.isAwake ? "NVIDIA RTX · AWAKE" : "SUSPENDED · 0.0W"
+                            text: dgpuItem.isAwake
+                                  ? "NVIDIA RTX · AWAKE"
+                                  : (dgpuItem.stateKey === "d3cold" ? "SUSPENDED · 0.0W" : "NVIDIA RTX · SUSPENDED")
                             color: "#ffe8e5"
                             opacity: 0.68
                             font.family: "Inconsolata Nerd Font"

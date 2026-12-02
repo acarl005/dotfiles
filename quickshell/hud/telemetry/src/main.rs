@@ -265,6 +265,7 @@ struct SensorPaths {
     gpu_fan: Option<PathBuf>,
     battery: Option<PathBuf>,
     dgpu_runtime_status: Option<PathBuf>,
+    dgpu_power_state: Option<PathBuf>,
 }
 
 fn discover_sensors() -> SensorPaths {
@@ -275,6 +276,7 @@ fn discover_sensors() -> SensorPaths {
         gpu_fan: None,
         battery: None,
         dgpu_runtime_status: None,
+        dgpu_power_state: None,
     };
 
     if let Ok(entries) = fs::read_dir("/sys/class/hwmon") {
@@ -317,7 +319,7 @@ fn discover_sensors() -> SensorPaths {
         }
     }
 
-    // Discover NVIDIA VGA/3D controller WITHOUT waking it: only store power/runtime_status path
+    // Discover NVIDIA VGA/3D controller WITHOUT waking it: only store power/runtime_status and power_state paths
     if let Ok(entries) = fs::read_dir("/sys/bus/pci/devices") {
         for entry in entries.flatten() {
             let p = entry.path();
@@ -327,8 +329,14 @@ fn discover_sensors() -> SensorPaths {
                 && class.as_deref().is_some_and(|c| c.starts_with("0x03"))
             {
                 let rs = p.join("power/runtime_status");
-                if rs.exists() {
-                    sp.dgpu_runtime_status = Some(rs);
+                let ps = p.join("power_state");
+                if rs.exists() || ps.exists() {
+                    if rs.exists() {
+                        sp.dgpu_runtime_status = Some(rs);
+                    }
+                    if ps.exists() {
+                        sp.dgpu_power_state = Some(ps);
+                    }
                     break;
                 }
             }
@@ -491,6 +499,11 @@ fn main() {
             .as_ref()
             .and_then(|p| read_trimmed(p))
             .unwrap_or_else(|| "none".to_string());
+        let dgpu_state = sensors
+            .dgpu_power_state
+            .as_ref()
+            .and_then(|p| read_trimmed(p))
+            .unwrap_or_else(|| "unknown".to_string());
 
         let (mem_total, mem_used, mem_cache, swap_total, swap_used) = read_meminfo();
 
@@ -559,7 +572,7 @@ fn main() {
         }
         let _ = writeln!(
             out,
-            "],\"cpu_fan\":{},\"gpu_fan\":{},\"nvme_temp\":{:.1},\"power_w\":{:.1},\"bat_pct\":{},\"bat_status\":\"{}\",\"dgpu\":\"{}\",\"rx_mbs\":{:.2},\"tx_mbs\":{:.2},\"disk_root\":{:.1},\"disk_home\":{:.1},\"disk_tb\":{:.2},\"disk_io\":{:.2}}}",
+            "],\"cpu_fan\":{},\"gpu_fan\":{},\"nvme_temp\":{:.1},\"power_w\":{:.1},\"bat_pct\":{},\"bat_status\":\"{}\",\"dgpu\":\"{}\",\"dgpu_state\":\"{}\",\"rx_mbs\":{:.2},\"tx_mbs\":{:.2},\"disk_root\":{:.1},\"disk_home\":{:.1},\"disk_tb\":{:.2},\"disk_io\":{:.2}}}",
             cpu_fan,
             gpu_fan,
             nvme_temp,
@@ -567,6 +580,7 @@ fn main() {
             bat_pct,
             json_escape(&bat_status),
             json_escape(&dgpu_status),
+            json_escape(&dgpu_state),
             rx_mbs,
             tx_mbs,
             cached_disk.0,
