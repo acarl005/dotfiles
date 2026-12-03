@@ -346,6 +346,25 @@ fn discover_sensors() -> SensorPaths {
     sp
 }
 
+fn read_dgpu_stats() -> Option<(u32, u64)> {
+    let out = std::process::Command::new("nvidia-smi")
+        .args([
+            "--query-gpu=utilization.gpu,memory.used",
+            "--format=csv,noheader,nounits",
+        ])
+        .output()
+        .ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    let s = String::from_utf8_lossy(&out.stdout);
+    let line = s.lines().next()?;
+    let mut parts = line.split(',');
+    let util = parts.next()?.trim().parse::<u32>().ok()?;
+    let mem_mib = parts.next()?.trim().parse::<u64>().ok().unwrap_or(0);
+    Some((util, mem_mib))
+}
+
 fn read_battery(bat_dir: &Option<PathBuf>) -> (u64, String, f64) {
     let Some(dir) = bat_dir else {
         return (100, "AC".to_string(), 0.0);
@@ -431,6 +450,14 @@ fn main() {
     let mut prev_time = Instant::now();
     let mut last_disk_check = Instant::now() - Duration::from_secs(120);
     let mut cached_disk = (0.0f64, 0.0f64, 0.0f64); // (root_pct, home_pct, total_tb)
+    const DGPU_D0_GRACE: Duration = Duration::from_secs(10);
+    const DGPU_IDLE_BACKOFF: Duration = Duration::from_secs(30);
+    const DGPU_ACTIVE_POLL: Duration = Duration::from_secs(4);
+    const DGPU_IDLE_MEM_MIB: u64 = 50;
+
+    let mut dgpu_d0_since: Option<Instant> = None;
+    let mut dgpu_next_poll: Option<Instant> = None;
+    let mut dgpu_last_util: u32 = 0;
 
     if once {
         thread::sleep(Duration::from_millis(250));
@@ -443,15 +470,23 @@ fn main() {
         if !once {
             // Sleep for interval, or park completely on Condvar if paused
             let (lock, cvar) = &*pause_state;
+            let mut was_paused = false;
             let mut paused = lock.lock().unwrap();
             while *paused {
+                was_paused = true;
                 paused = cvar.wait(paused).unwrap();
             }
             drop(paused);
             thread::sleep(Duration::from_millis(interval_ms));
             let mut paused = lock.lock().unwrap();
             while *paused {
+                was_paused = true;
                 paused = cvar.wait(paused).unwrap();
+            }
+            if was_paused {
+                dgpu_d0_since = None;
+                dgpu_next_poll = None;
+                dgpu_last_util = 0;
             }
         }
 
@@ -504,6 +539,31 @@ fn main() {
             .as_ref()
             .and_then(|p| read_trimmed(p))
             .unwrap_or_else(|| "unknown".to_string());
+        let dgpu_util = if dgpu_state.eq_ignore_ascii_case("D0") {
+            let since = *dgpu_d0_since.get_or_insert(now);
+            if now.duration_since(since) < DGPU_D0_GRACE {
+                0
+            } else if dgpu_next_poll.is_some_and(|next| now < next) {
+                dgpu_last_util
+            } else {
+                match read_dgpu_stats() {
+                    Some((u, mem_mib)) if mem_mib >= DGPU_IDLE_MEM_MIB && u > 0 => {
+                        dgpu_last_util = u;
+                        dgpu_next_poll = Some(now + DGPU_ACTIVE_POLL);
+                    }
+                    _ => {
+                        dgpu_last_util = 0;
+                        dgpu_next_poll = Some(now + DGPU_IDLE_BACKOFF);
+                    }
+                }
+                dgpu_last_util
+            }
+        } else {
+            dgpu_d0_since = None;
+            dgpu_next_poll = None;
+            dgpu_last_util = 0;
+            0
+        };
 
         let (mem_total, mem_used, mem_cache, swap_total, swap_used) = read_meminfo();
 
@@ -572,7 +632,7 @@ fn main() {
         }
         let _ = writeln!(
             out,
-            "],\"cpu_fan\":{},\"gpu_fan\":{},\"nvme_temp\":{:.1},\"power_w\":{:.1},\"bat_pct\":{},\"bat_status\":\"{}\",\"dgpu\":\"{}\",\"dgpu_state\":\"{}\",\"rx_mbs\":{:.2},\"tx_mbs\":{:.2},\"disk_root\":{:.1},\"disk_home\":{:.1},\"disk_tb\":{:.2},\"disk_io\":{:.2}}}",
+            "],\"cpu_fan\":{},\"gpu_fan\":{},\"nvme_temp\":{:.1},\"power_w\":{:.1},\"bat_pct\":{},\"bat_status\":\"{}\",\"dgpu\":\"{}\",\"dgpu_state\":\"{}\",\"dgpu_util\":{},\"rx_mbs\":{:.2},\"tx_mbs\":{:.2},\"disk_root\":{:.1},\"disk_home\":{:.1},\"disk_tb\":{:.2},\"disk_io\":{:.2}}}",
             cpu_fan,
             gpu_fan,
             nvme_temp,
@@ -581,6 +641,7 @@ fn main() {
             json_escape(&bat_status),
             json_escape(&dgpu_status),
             json_escape(&dgpu_state),
+            dgpu_util,
             rx_mbs,
             tx_mbs,
             cached_disk.0,

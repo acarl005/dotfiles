@@ -39,7 +39,7 @@ Item {
 
             const dx = isL ? 16 : -16;
             ctx.save();
-            ctx.strokeStyle = "rgba(208, 143, 255, 0.32)";
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
             ctx.lineWidth = 1.3;
             ctx.beginPath();
             ctx.moveTo(railX + dx, yTop - 16);
@@ -71,8 +71,8 @@ Item {
                 const x1 = railX + (isL ? 10 : -10);
                 const x2 = x1 + (isL ? tickLen : -tickLen);
                 const active = (t / numTicks) <= pct + 0.001;
-                ctx.strokeStyle = (major && active) ? "#ff6e5e" : "#d08fff";
-                ctx.globalAlpha = (major && active) ? 0.85 : (major ? 0.48 : (active ? 0.42 : 0.18));
+                ctx.strokeStyle = "#ffffff";
+                ctx.globalAlpha = (major && active) ? 0.90 : (major ? 0.62 : (active ? 0.55 : 0.28));
                 ctx.lineWidth = major ? 1.6 : 1.0;
                 ctx.beginPath();
                 ctx.moveTo(x1, ty);
@@ -80,8 +80,8 @@ Item {
                 ctx.stroke();
 
                 if (major) {
-                    ctx.fillStyle = "#d08fff";
-                    ctx.globalAlpha = active ? 0.65 : 0.32;
+                    ctx.fillStyle = "#ffffff";
+                    ctx.globalAlpha = active ? 0.82 : 0.48;
                     ctx.font = "bold 10px 'Inconsolata Nerd Font'";
                     ctx.textAlign = isL ? "left" : "right";
                     ctx.textBaseline = "middle";
@@ -104,15 +104,12 @@ Item {
         }
     }
 
-    Text {
+    GlowText {
         x: ladder.isLeft ? 28 : (ladder.width - implicitWidth - 28)
         y: 6
         text: ladder.title
-        color: "#d08fff"
-        opacity: 0.82
-        font.family: "Inconsolata Nerd Font"
+        color: "#ffffff"
         font.pixelSize: 12
-        font.weight: Font.Bold
         font.letterSpacing: 2.2
     }
 

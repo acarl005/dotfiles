@@ -41,6 +41,7 @@ ShellRoot {
     property string batStatus: "Discharging"
     property string dgpuStatus: "suspended"
     property string dgpuState: "D3cold"
+    property int dgpuUtil: 0
 
     property real rxMbs: 0
     property real txMbs: 0
@@ -171,6 +172,7 @@ ShellRoot {
                     root.batStatus = d.bat_status || "Unknown";
                     root.dgpuStatus = d.dgpu || "suspended";
                     root.dgpuState = d.dgpu_state || (root.dgpuStatus === "active" ? "D0" : "D3cold");
+                    root.dgpuUtil = d.dgpu_util || 0;
 
                     root.rxMbs = d.rx_mbs || 0;
                     root.txMbs = d.tx_mbs || 0;
@@ -362,27 +364,24 @@ ShellRoot {
                     }
                 }
 
-                Text {
+                GlowText {
                     x: 72
                     y: 1102
                     text: "COMPUTE & MEMORY"
-                    color: "#d08fff"
-                    opacity: 0.78
-                    font.family: "Inconsolata Nerd Font"
+                    color: "#ffffff"
                     font.pixelSize: 12
-                    font.weight: Font.Bold
                     font.letterSpacing: 2.8
                 }
 
                 SeamodDial {
                     x: 205 - width / 2
                     y: 1278 - height / 2
-                    title: " CPU"
+                    title: " CPU · GPU"
                     mainValue: Math.round(root.cpuTotal) + "%"
-                    subValue: " " + Math.round(root.cpuTemp) + "°C · " + root.cpuGhz.toFixed(1) + "GHz"
+                    subValue: "󰢮 " + root.dgpuUtil + "% · " + root.cpuGhz.toFixed(1) + "GHz"
                     rings: [
-                        { r: 94, pct: root.cpuTotal / 100.0, color: "gradient" },
-                        { r: 80, pct: Math.min(1.0, root.cpuTemp / 100.0), color: "#ff6e5e" }
+                        { r: 94, pct: root.cpuTotal / 100.0, color: "#bd5eff" },
+                        { r: 80, pct: Math.min(1.0, root.dgpuUtil / 100.0), color: "#ff6e5e" }
                     ]
                 }
 
@@ -399,8 +398,8 @@ ShellRoot {
                     mainValue: root.memUsed.toFixed(1) + "G"
                     subValue: Math.round((root.memUsed / Math.max(0.1, root.memTotal)) * 100) + "% OF " + Math.round(root.memTotal) + "G"
                     rings: [
-                        { r: 94, pct: root.memUsed / Math.max(0.1, root.memTotal), color: "gradient" },
-                        { r: 80, pct: root.memCache / Math.max(0.1, root.memTotal), color: "#d08fff" },
+                        { r: 94, pct: root.memUsed / Math.max(0.1, root.memTotal), color: "#bd5eff" },
+                        { r: 80, pct: root.memCache / Math.max(0.1, root.memTotal), color: "#ff5ea0" },
                         { r: 66, pct: root.swapUsed / Math.max(0.1, root.swapTotal), color: "#ff6e5e" }
                     ]
                 }
@@ -413,8 +412,8 @@ ShellRoot {
 
                     Repeater {
                         model: [
-                            { lbl: "RAM", val: root.memUsed.toFixed(1) + "G", pct: root.memUsed / Math.max(0.1, root.memTotal), c1: "#bd5eff", c2: "#ff6e5e" },
-                            { lbl: "CACHE", val: root.memCache.toFixed(1) + "G", pct: root.memCache / Math.max(0.1, root.memTotal), c1: "#bd5eff", c2: "#d08fff" },
+                            { lbl: "RAM", val: root.memUsed.toFixed(1) + "G", pct: root.memUsed / Math.max(0.1, root.memTotal), c1: "#bd5eff", c2: "#bd5eff" },
+                            { lbl: "CACHE", val: root.memCache.toFixed(1) + "G", pct: root.memCache / Math.max(0.1, root.memTotal), c1: "#ff5ea0", c2: "#ff5ea0" },
                             { lbl: "SWAP", val: root.swapUsed.toFixed(1) + "G", pct: root.swapUsed / Math.max(0.1, root.swapTotal), c1: "#ff6e5e", c2: "#ff9a8f" }
                         ]
                         Item {
@@ -500,7 +499,7 @@ ShellRoot {
                                 anchors.right: parent.right
                                 y: 1
                                 text: (procRow.proc.cpu || 0).toFixed(1) + "%"
-                                color: "#d08fff"
+                                color: "#ffffff"
                                 font.family: "Inconsolata Nerd Font"
                                 font.pixelSize: 13
                                 font.weight: Font.Bold
@@ -534,15 +533,12 @@ ShellRoot {
                     font.letterSpacing: 1.6
                 }
 
-                Text {
+                GlowText {
                     x: 2488 - implicitWidth
                     y: 1102
                     text: "IO & POWER"
-                    color: "#d08fff"
-                    opacity: 0.78
-                    font.family: "Inconsolata Nerd Font"
+                    color: "#ffffff"
                     font.pixelSize: 12
-                    font.weight: Font.Bold
                     font.letterSpacing: 2.8
                 }
 
@@ -568,10 +564,10 @@ ShellRoot {
 
                     Repeater {
                         model: [
+                            { lbl: " CPU TEMP", val: Math.round(root.cpuTemp) + "°C", pct: Math.min(1, root.cpuTemp / 100.0), col: "#ff6e5e" },
+                            { lbl: " NVME TEMP", val: Math.round(root.nvmeTemp) + "°C", pct: Math.min(1, root.nvmeTemp / 85.0), col: "#ff6e5e" },
                             { lbl: "󰈐 CPU FAN", val: root.cpuFan + " RPM", pct: Math.min(1, root.cpuFan / 5000.0), col: "#bd5eff" },
-                            { lbl: "󰈐 GPU FAN", val: root.gpuFan + " RPM", pct: Math.min(1, root.gpuFan / 5000.0), col: "#d08fff" },
-                            { lbl: " NVME TEMP", val: Math.round(root.nvmeTemp) + "°C", pct: Math.min(1, root.nvmeTemp / 85.0), col: "#d08fff" },
-                            { lbl: "󱐋 POWER DRAW", val: root.powerW.toFixed(1) + " W", pct: Math.min(1, root.powerW / 65.0), col: "#ff6e5e" }
+                            { lbl: "󰈐 GPU FAN", val: root.gpuFan + " RPM", pct: Math.min(1, root.gpuFan / 5000.0), col: "#bd5eff" }
                         ]
                         Item {
                             id: hwRow
@@ -594,7 +590,7 @@ ShellRoot {
                                 anchors.right: parent.right
                                 y: 1
                                 text: hwRow.modelData.val
-                                color: "#d08fff"
+                                color: "#ffffff"
                                 font.family: "Inconsolata Nerd Font"
                                 font.pixelSize: 12
                                 font.weight: Font.Bold
@@ -674,7 +670,7 @@ ShellRoot {
                     subValue: "MB/S · RX/TX"
                     rings: [
                         { r: 94, pct: Math.min(1.0, root.rxMbs / 25.0), color: "#d08fff" },
-                        { r: 80, pct: Math.min(1.0, root.txMbs / 25.0), color: "#ff6e5e" }
+                        { r: 80, pct: Math.min(1.0, root.txMbs / 25.0), color: "#ff5ea0" }
                     ]
                 }
 
@@ -694,8 +690,8 @@ ShellRoot {
                     mainValue: Math.round(root.diskRoot) + "%"
                     subValue: "NVME · " + root.diskTb.toFixed(1) + "T"
                     rings: [
-                        { r: 94, pct: root.diskRoot / 100.0, color: "gradient" },
-                        { r: 80, pct: root.diskHome / 100.0, color: "#d08fff" },
+                        { r: 94, pct: root.diskRoot / 100.0, color: "#bd5eff" },
+                        { r: 80, pct: root.diskHome / 100.0, color: "#ff5ea0" },
                         { r: 66, pct: Math.min(1.0, root.diskIo / 500.0), color: "#ff6e5e" }
                     ]
                 }

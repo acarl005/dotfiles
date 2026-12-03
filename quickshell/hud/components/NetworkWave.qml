@@ -28,7 +28,7 @@ Item {
         anchors.right: parent.right
         y: 0
         text: " " + wave.txNow.toFixed(1) + " MB/s"
-        color: "#ff6e5e"
+        color: "#ff5ea0"
         opacity: 0.92
         font.family: "Inconsolata Nerd Font"
         font.pixelSize: 12
@@ -106,7 +106,7 @@ Item {
             }
 
             drawSmooth(ctx, toPts(rx), "#d08fff", "rgba(189, 94, 255, 0.26)", 2.0);
-            drawSmooth(ctx, toPts(tx), "#ff6e5e", "rgba(255, 110, 94, 0.22)", 1.7);
+            drawSmooth(ctx, toPts(tx), "#ff5ea0", "rgba(255, 94, 160, 0.22)", 1.7);
         }
     }
 }
