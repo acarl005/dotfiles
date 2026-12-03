@@ -32,13 +32,11 @@ local function get_active_monitors()
 		end
 	end
 	table.sort(monitors, function(a, b)
-		local a_builtin = is_builtin_monitor(a)
-		local b_builtin = is_builtin_monitor(b)
-		if a_builtin ~= b_builtin then
-			return a_builtin
+		if a.y ~= b.y then
+			return a.y < b.y
 		end
-		if a.id ~= b.id then
-			return a.id < b.id
+		if a.x ~= b.x then
+			return a.x < b.x
 		end
 		return a.name < b.name
 	end)
@@ -103,19 +101,52 @@ local function sync_lid_state()
 	return false
 end
 
-local function sync_persistent_workspaces(count)
+local function target_monitor_for(monitors, id)
+	return monitors[((id - 1) % #monitors) + 1]
+end
+
+local function sync_persistent_workspaces(monitors, count)
+	local desired = {}
+	local changed = false
+
 	for id = 1, count do
-		if not persistent_rules[id] then
-			persistent_rules[id] = hl.workspace_rule({ workspace = tostring(id), persistent = true })
-		else
-			persistent_rules[id]:set_enabled(true)
+		local target_mon = target_monitor_for(monitors, id)
+		local key = id .. ":" .. target_mon.name
+		desired[key] = true
+		local rule = persistent_rules[key]
+		if not rule then
+			persistent_rules[key] = hl.workspace_rule({
+				workspace = tostring(id),
+				monitor = target_mon.name,
+				persistent = true,
+			})
+			changed = true
+		elseif not rule:is_enabled() then
+			rule:set_enabled(true)
+			changed = true
 		end
 	end
-	for id, rule in pairs(persistent_rules) do
-		if id > count then
+
+	for key, rule in pairs(persistent_rules) do
+		if not desired[key] and rule:is_enabled() then
 			rule:set_enabled(false)
+			changed = true
 		end
 	end
+
+	return changed
+end
+
+-- Debounce helper
+local function schedule_display_sync(delay_ms)
+	if display_sync_timer then
+		display_sync_timer:set_enabled(false)
+		display_sync_timer = nil
+	end
+	display_sync_timer = hl.timer(function()
+		display_sync_timer = nil
+		M.sync()
+	end, { timeout = delay_ms or 200, type = "oneshot" })
 end
 
 function M.redistribute()
@@ -139,7 +170,12 @@ function M.redistribute()
 		end
 	end
 
-	sync_persistent_workspaces(math.min(n * 3, 10))
+	-- Updating workspace rules schedules an async refresh in Hyprland that can move workspaces,
+	-- so wait for it to settle before moving/focusing workspaces.
+	if sync_persistent_workspaces(monitors, math.min(n * 3, 10)) then
+		schedule_display_sync(50)
+		return
+	end
 
 	local prev_ws = hl.get_active_workspace()
 	local prev_ws_id = prev_ws and prev_ws.id or nil
@@ -155,41 +191,33 @@ function M.redistribute()
 	end)
 
 	local first_nonempty_for_monitor = {}
+	local first_persistent_for_monitor = {}
 	for _, ws in ipairs(workspaces) do
-		local target_idx = (ws.id % n) + 1
-		local target_mon = monitors[target_idx]
+		local target_mon = target_monitor_for(monitors, ws.id)
 		if not ws.is_empty and not first_nonempty_for_monitor[target_mon.name] then
 			first_nonempty_for_monitor[target_mon.name] = ws.id
+		end
+		if ws.is_persistent and not first_persistent_for_monitor[target_mon.name] then
+			first_persistent_for_monitor[target_mon.name] = ws.id
 		end
 		if not ws.monitor or ws.monitor.name ~= target_mon.name then
 			hl.dispatch(hl.dsp.workspace.move({ workspace = ws.id, monitor = target_mon.name }))
 		end
 	end
 
-	-- Prefer showing a non-empty workspace on monitors that received one.
+	-- Prefer showing a non-empty (or persistent) workspace on monitors left on an empty non-persistent one.
 	for _, mon in ipairs(monitors) do
 		local active = hl.get_active_workspace(mon.name)
-		local candidate = first_nonempty_for_monitor[mon.name]
+		local candidate = first_nonempty_for_monitor[mon.name] or first_persistent_for_monitor[mon.name]
 		if candidate and (not active or (active.is_empty and not active.is_persistent)) then
 			hl.dispatch(hl.dsp.focus({ workspace = candidate }))
 		end
 	end
 
-	if prev_ws_id and hl.get_workspace(prev_ws_id) then
+	local restored = prev_ws_id and hl.get_workspace(prev_ws_id) or nil
+	if restored and (not restored.is_empty or restored.is_persistent) then
 		hl.dispatch(hl.dsp.focus({ workspace = prev_ws_id }))
 	end
-end
-
--- Debounce helper
-local function schedule_display_sync(delay_ms)
-	if display_sync_timer then
-		display_sync_timer:set_enabled(false)
-		display_sync_timer = nil
-	end
-	display_sync_timer = hl.timer(function()
-		display_sync_timer = nil
-		M.sync()
-	end, { timeout = delay_ms or 200, type = "oneshot" })
 end
 
 function M.sync()
