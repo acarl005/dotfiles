@@ -375,7 +375,7 @@ bind(
 	"System & UI",
 	mainMod .. " + B",
 	hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/blueconnect.sh"),
-	"Bluetooth connect"
+	"Toggle Bluetooth device"
 )
 bind("System & UI", mainMod .. " + L", hl.dsp.exec_cmd("loginctl lock-session"), "Lock screen")
 bind("System & UI", mainMod .. " + Q", hl.dsp.exec_cmd("$HOME/.config/waybar/scripts/power_menu.py"), "Power menu")
