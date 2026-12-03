@@ -162,6 +162,7 @@ sudo systemctl restart systemd-resolved
 
 # Automatically update timezone when a network connection comes up
 sudo install -Dm755 "$DIR/NetworkManager/dispatcher.d/no-wait.d/09-timezone" /etc/NetworkManager/dispatcher.d/no-wait.d/09-timezone
+sudo ln -sf /etc/NetworkManager/dispatcher.d/no-wait.d/09-timezone /etc/NetworkManager/dispatcher.d/09-timezone
 sudo systemctl enable --now NetworkManager-dispatcher.service
 
 hyprpm update
@@ -201,6 +202,7 @@ if [ -n "$ir_cam" ]; then
     sudo howdy download-models
   fi
   sudo howdy set device_path "$ir_cam"
+  sudo howdy set dark_threshold 95
   sudo cp -f "$DIR/pam.d/hyprlock" /etc/pam.d/hyprlock
   sudo cp -f "$DIR/pam.d/polkit-1" /etc/pam.d/polkit-1
   sudo systemctl daemon-reload
