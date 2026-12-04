@@ -40,6 +40,7 @@ ln -s "$DIR/wireplumber" ~/.config/wireplumber
 mkdir -p ~/.local/share/applications
 ln -fs "$DIR/applications/nvim.desktop" ~/.local/share/applications/nvim.desktop
 ln -fs "$DIR/applications/hypr-cheatsheet.desktop" ~/.local/share/applications/hypr-cheatsheet.desktop
+ln -fs "$DIR/applications/extract-zip.desktop" ~/.local/share/applications/extract-zip.desktop
 
 sudo pacman -Syu kitty ghostty fish neovim man-pages man-db hyprland hyprpm hyprpaper hypridle hyprlock hyprcursor hyprpolkitagent waybar egl-wayland wl-clipboard \
   nwg-dock-hyprland xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk tmux thunar tumbler firefox htop powertop brightnessctl unzip wofi \
@@ -62,6 +63,7 @@ chsh -s /bin/fish
 starship preset plain-text-symbols -o ~/.config/starship-tty.toml --force
 xdg-mime default nvim.desktop text/plain
 xdg-mime default thunar.desktop inode/directory
+xdg-mime default extract-zip.desktop application/zip
 
 rustup default stable
 cargo install --locked mdcat rusty-rain

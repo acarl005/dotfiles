@@ -117,6 +117,11 @@ hl.config({
 			tap_to_click = false,
 			natural_scroll = true,
 			disable_while_typing = true,
+			-- MacOS-style touchpad behavior
+			-- 1-finger click → Left click
+			-- 2-finger click → Right click
+			-- 3-finger click & drag → Middle click & drag
+			clickfinger_behavior = true,
 		},
 	},
 })

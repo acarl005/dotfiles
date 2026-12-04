@@ -164,7 +164,9 @@ alias cp='cp -iv'
 alias mv='mv -iv'
 alias desk='cd ~/Desktop'
 alias vidu='vi (git du)'
-alias bat=batcat
+if type -q batcat
+  alias bat=batcat
+end
 
 if type -q zoxide
   zoxide init fish | source
