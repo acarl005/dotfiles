@@ -66,22 +66,82 @@ local function is_builtin_enabled()
 	return mon ~= nil and mon.enabled ~= false
 end
 
+local function builtin_state_path()
+	local runtime_dir = os.getenv("XDG_RUNTIME_DIR")
+	if not runtime_dir or runtime_dir == "" then
+		return nil
+	end
+	return runtime_dir .. "/hypr-builtin-monitor.state"
+end
+
+local function save_builtin_spec(spec)
+	saved_builtin_spec = spec
+	local path = builtin_state_path()
+	if not path then
+		return
+	end
+	local f = io.open(path, "w")
+	if not f then
+		return
+	end
+	f:write(string.format("%s\n%s\n%s\n%s\n", spec.output, spec.mode, spec.position, tostring(spec.scale)))
+	f:close()
+end
+
+local function load_builtin_spec(output)
+	if saved_builtin_spec and saved_builtin_spec.output == output then
+		return saved_builtin_spec
+	end
+	local path = builtin_state_path()
+	if not path then
+		return nil
+	end
+	local f = io.open(path, "r")
+	if not f then
+		return nil
+	end
+	local saved_output = f:read("*l")
+	local mode = f:read("*l")
+	local position = f:read("*l")
+	local scale_str = f:read("*l")
+	f:close()
+	if saved_output ~= output or not mode or not position or not scale_str then
+		return nil
+	end
+	saved_builtin_spec = {
+		output = saved_output,
+		mode = mode,
+		position = position,
+		scale = tonumber(scale_str) or scale_str,
+	}
+	return saved_builtin_spec
+end
+
 local function apply_builtin_monitor(enabled)
 	local mon = M.find_builtin()
 	if not mon then
 		return
 	end
 	if enabled then
-		hl.monitor(saved_builtin_spec or { output = mon.name, mode = "preferred", position = "auto", scale = "auto" })
+		local spec = load_builtin_spec(mon.name)
+			or { output = mon.name, mode = "preferred", position = "auto", scale = "auto" }
+		hl.monitor({
+			output = spec.output,
+			disabled = false,
+			mode = spec.mode,
+			position = spec.position,
+			scale = spec.scale,
+		})
+		hl.dispatch(hl.dsp.dpms({ action = "on", monitor = mon.name }))
 		return
 	end
 	if mon.enabled ~= false then
-		saved_builtin_spec = {
+		save_builtin_spec({
 			output = mon.name,
 			mode = string.format("%dx%d@%.0f", mon.width, mon.height, mon.refresh_rate),
 			position = string.format("%dx%d", mon.x, mon.y),
 			scale = mon.scale,
-		}
+		})
 	end
 	hl.monitor({ output = mon.name, disabled = true })
 end
@@ -106,30 +166,41 @@ local function target_monitor_for(monitors, id)
 end
 
 local function sync_persistent_workspaces(monitors, count)
-	local desired = {}
 	local changed = false
 
 	for id = 1, count do
 		local target_mon = target_monitor_for(monitors, id)
-		local key = id .. ":" .. target_mon.name
-		desired[key] = true
-		local rule = persistent_rules[key]
-		if not rule then
-			persistent_rules[key] = hl.workspace_rule({
+		local entry = persistent_rules[id]
+		if not entry then
+			persistent_rules[id] = {
+				rule = hl.workspace_rule({
+					workspace = tostring(id),
+					monitor = target_mon.name,
+					persistent = true,
+				}),
+				monitor = target_mon.name,
+			}
+			changed = true
+		elseif entry.monitor ~= target_mon.name then
+			if entry.rule:is_enabled() then
+				entry.rule:set_enabled(false)
+			end
+			entry.rule = hl.workspace_rule({
 				workspace = tostring(id),
 				monitor = target_mon.name,
 				persistent = true,
 			})
+			entry.monitor = target_mon.name
 			changed = true
-		elseif not rule:is_enabled() then
-			rule:set_enabled(true)
+		elseif not entry.rule:is_enabled() then
+			entry.rule:set_enabled(true)
 			changed = true
 		end
 	end
 
-	for key, rule in pairs(persistent_rules) do
-		if not desired[key] and rule:is_enabled() then
-			rule:set_enabled(false)
+	for id, entry in pairs(persistent_rules) do
+		if id > count and entry.rule:is_enabled() then
+			entry.rule:set_enabled(false)
 			changed = true
 		end
 	end
@@ -177,9 +248,6 @@ function M.redistribute()
 		return
 	end
 
-	local prev_ws = hl.get_active_workspace()
-	local prev_ws_id = prev_ws and prev_ws.id or nil
-
 	local workspaces = {}
 	for _, ws in ipairs(hl.get_workspaces()) do
 		if not ws.special and ws.id and ws.id >= 1 then
@@ -205,18 +273,21 @@ function M.redistribute()
 		end
 	end
 
-	-- Prefer showing a non-empty (or persistent) workspace on monitors left on an empty non-persistent one.
+	-- On each monitor currently showing an empty workspace, switch to a non-empty workspace if one exists
+	-- (or to a persistent workspace if left on an empty non-persistent one).
 	for _, mon in ipairs(monitors) do
-		local active = hl.get_active_workspace(mon.name)
-		local candidate = first_nonempty_for_monitor[mon.name] or first_persistent_for_monitor[mon.name]
-		if candidate and (not active or (active.is_empty and not active.is_persistent)) then
-			hl.dispatch(hl.dsp.focus({ workspace = candidate }))
+		local active = mon.active_workspace
+		local candidate_id = nil
+		if not active or active.is_empty then
+			candidate_id = first_nonempty_for_monitor[mon.name]
+			if not candidate_id and (not active or not active.is_persistent) then
+				candidate_id = first_persistent_for_monitor[mon.name]
+			end
 		end
-	end
-
-	local restored = prev_ws_id and hl.get_workspace(prev_ws_id) or nil
-	if restored and (not restored.is_empty or restored.is_persistent) then
-		hl.dispatch(hl.dsp.focus({ workspace = prev_ws_id }))
+		local candidate = candidate_id and hl.get_workspace(candidate_id) or nil
+		if candidate and (not active or active.id ~= candidate.id) then
+			mon:set_workspace(candidate)
+		end
 	end
 end
 
@@ -232,6 +303,8 @@ end
 function M.setup()
 	if is_lid_closed() and has_external_monitor() then
 		apply_builtin_monitor(false)
+	elseif not is_builtin_enabled() then
+		apply_builtin_monitor(true)
 	end
 
 	hl.bind("switch:on:Lid Switch", function()
