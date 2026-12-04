@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Extract Zip
+Comment=Extract ZIP archive into a subfolder
+Exec=sh -c "dir=\\"\\${1%%.*}\\"; zenity --question --no-markup --title=\\"Extract Zip\\" --text=\\"Extract \\$(basename \\"\\$1\\") into \\$(basename \\"\\$dir\\")/?\\" --ok-label=Extract --cancel-label=Cancel && mkdir -p \\"\\$dir\\" && unzip -qo \\"\\$1\\" -d \\"\\$dir\\"" _ %f
+Terminal=false
+MimeType=application/zip;
+NoDisplay=true
