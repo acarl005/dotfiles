@@ -328,6 +328,12 @@ hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }), { descrip
 add_cheatsheet("Workspaces & Monitors", mainMod .. " + Scroll", "Scroll through workspaces")
 
 bind("Workspaces & Monitors", mainMod .. " + W", displays.sync, "Redistribute workspaces across monitors")
+bind(
+	"Workspaces & Monitors",
+	mainMod .. " + SHIFT + R",
+	hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/reset-drm-connectors.sh"),
+	"Reset stale display connectors (EDID recovery)"
+)
 
 -- Window Management
 bind("Windows", mainMod .. " + C", hl.dsp.window.close(), "Close active window")
