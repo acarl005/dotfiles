@@ -185,6 +185,8 @@ xdg-settings set default-web-browser google-chrome.desktop
 
 sudo mkdir -p /usr/share/sysc-greet/themes
 sudo cp -f "$DIR/sysc-greet/themes/cyberdream.toml" /usr/share/sysc-greet/themes/cyberdream.toml
+sudo cp -f "$DIR/sysc-greet/hyprland-greeter-mirror.lua" /etc/greetd/hyprland-greeter-mirror.lua
+sudo sed -i 's|/etc/greetd/hyprland-greeter-config\.lua|/etc/greetd/hyprland-greeter-mirror.lua|g' /etc/greetd/config.toml
 
 gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
 gsettings set org.gnome.desktop.interface icon-theme 'Adwaita-pink'
