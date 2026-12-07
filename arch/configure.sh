@@ -45,7 +45,7 @@ ln -fs "$DIR/applications/extract-zip.desktop" ~/.local/share/applications/extra
 sudo pacman -Syu kitty ghostty fish neovim man-pages man-db hyprland hyprpm hyprpaper hypridle hyprlock hyprcursor hyprpolkitagent waybar egl-wayland wl-clipboard \
   nwg-dock-hyprland xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk tmux thunar tumbler firefox htop powertop brightnessctl unzip wofi \
   eza ripgrep fd fzf zoxide tldr bat onefetch jq jless starship rustup git-delta ttf-inconsolata ttf-inconsolata-nerd yazi mpv vlc vlc-plugin-ffmpeg less \
-  fastfetch greetd gnome-themes-extra swaync swayosd gvfs grim slurp blueman wiremix resvg socat inetutils python-pipx wf-recorder spotify-launcher \
+  fastfetch greetd gnome-themes-extra swaync swayosd gvfs grim slurp blueman wiremix resvg socat network-manager-applet inetutils python-pipx wf-recorder spotify-launcher \
   noto-fonts-emoji adobe-source-han-sans-cn-fonts fcitx5 fcitx5-configtool fcitx5-chinese-addons keyd quickshell cava qt5ct qt6ct gnome-keyring libsecret v4l-utils
 
 systemctl --user enable --now gnome-keyring-daemon.socket
