@@ -191,7 +191,7 @@ notebook stack {
 }
 
 check:checked {
-  background-color: none;
+  background-color: transparent;
   background-image: none;
   box-shadow: 0px 0px 6px 3px alpha(#d08fff, 0.25) inset;
   border: solid 1px @activeFg;
@@ -207,8 +207,25 @@ radio:checked {
   border: solid 1px @activeFg;
 }
 
-highlight {
+highlight,
+progressbar progress,
+treeview.view.progressbar,
+columnview.view.progressbar {
   background-color: @magenta;
+  background-image: none;
+  border-color: @magenta;
+}
+
+highlight:disabled,
+progressbar progress:disabled,
+progressbar trough.empty progress {
+  background-color: transparent;
+  border-color: transparent;
+}
+
+entry progress,
+spinbutton:not(.vertical) progress {
+  border-color: @magenta;
 }
 
 switch {
