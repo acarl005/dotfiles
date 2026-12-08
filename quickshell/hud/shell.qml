@@ -88,7 +88,30 @@ ShellRoot {
         if (telemetryProc.running) {
             telemetryProc.write(desktopCovered ? "pause\n" : "resume\n");
         }
+        syncCavaProcess();
     }
+
+    readonly property var defaultAudioSink: Pipewire.defaultAudioSink
+    onDefaultAudioSinkChanged: {
+        if (defaultAudioSink && !desktopCovered && !cavaProc.running) {
+            cavaRestartTimer.retryMs = 1000;
+            syncCavaProcess();
+        }
+    }
+
+    function syncCavaProcess() {
+        if (desktopCovered) {
+            cavaRestartTimer.stop();
+            cavaProc.running = false;
+            cavaActive = false;
+            cavaBars = [];
+        } else if (!cavaProc.running) {
+            cavaRestartTimer.stop();
+            cavaProc.running = true;
+        }
+    }
+
+    Component.onCompleted: syncCavaProcess()
 
     PwObjectTracker {
         objects: [Pipewire.defaultAudioSink]
@@ -197,12 +220,25 @@ ShellRoot {
         }
     }
 
+    Timer {
+        id: cavaRestartTimer
+        property int retryMs: 1000
+        interval: retryMs
+        repeat: false
+        onTriggered: {
+            if (!root.desktopCovered && !cavaProc.running) {
+                cavaProc.running = true;
+            }
+        }
+    }
+
     Process {
         id: cavaProc
-        running: !root.desktopCovered
+        running: false
         command: ["cava", "-p", Qt.resolvedUrl("cava.conf").toString().replace("file://", "")]
         stdout: SplitParser {
             onRead: line => {
+                cavaRestartTimer.retryMs = 1000;
                 const raw = line.trim();
                 if (!raw) return;
                 const parts = raw.split(";");
@@ -223,6 +259,22 @@ ShellRoot {
                     root.cavaActive = true;
                     root.cavaBars = vals;
                 }
+            }
+        }
+        stderr: SplitParser {
+            onRead: line => {
+                const msg = line.trim();
+                if (msg) console.warn("hud: cava stderr:", msg);
+            }
+        }
+        onExited: (exitCode, exitStatus) => {
+            root.cavaActive = false;
+            root.cavaBars = [];
+            if (!root.desktopCovered) {
+                console.warn("hud: cava exited (code=" + exitCode + "), retrying in " + cavaRestartTimer.retryMs + "ms");
+                cavaRestartTimer.interval = cavaRestartTimer.retryMs;
+                cavaRestartTimer.retryMs = Math.min(5000, cavaRestartTimer.retryMs * 2);
+                cavaRestartTimer.restart();
             }
         }
     }
