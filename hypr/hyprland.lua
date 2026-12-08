@@ -219,7 +219,7 @@ bind(
 	"Screenshots & Recording",
 	"Print",
 	hl.dsp.exec_cmd(
-		"mkdir -p $HOME/pictures/screenshots; grim $HOME/pictures/screenshots/$(date --iso-8601=seconds).png"
+		'mkdir -p "$HOME/pictures/screenshots" && f="$HOME/pictures/screenshots/$(date --iso-8601=seconds).png" && grim "$f" && wl-copy -t image/png < "$f"'
 	),
 	"Screenshot (full screen)"
 )
@@ -227,7 +227,7 @@ bind(
 	"Screenshots & Recording",
 	"SHIFT + Print",
 	hl.dsp.exec_cmd(
-		'mkdir -p $HOME/pictures/screenshots; grim -g "$(slurp)" $HOME/pictures/screenshots/$(date --iso-8601=seconds).png'
+		'mkdir -p "$HOME/pictures/screenshots" && g="$(slurp)" && f="$HOME/pictures/screenshots/$(date --iso-8601=seconds).png" && grim -g "$g" "$f" && wl-copy -t image/png < "$f"'
 	),
 	"Screenshot (region)"
 )
@@ -565,12 +565,13 @@ local workspace_icons = {
 	["com.obsproject.Studio"] = " ",
 	["Audacity"] = " ",
 	["blueman-manager"] = " ",
-	["kbd-layout-viewer"] = " ",
 	["neovide"] = " ",
 	["io.missioncenter.MissionCenter"] = " ",
 	["Slack"] = " ",
 	["Docker Desktop"] = " ",
+	["kbd-layout-viewer"] = " ",
 	["com.system76.keyboardconfigurator"] = " ",
+	["orca-slicer"] = "🐋",
 }
 
 -- Custom naming for each workspace based on the last active window:
