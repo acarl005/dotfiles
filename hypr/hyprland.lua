@@ -35,7 +35,7 @@ require("power").setup(displays.find_builtin)
 -- See https://wiki.hypr.land/configuring/core/autostart/
 
 hl.on("hyprland.start", function()
-	hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
+	hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE")
 	hl.exec_cmd("/usr/lib/hyprpolkitagent/hyprpolkitagent")
 	hl.exec_cmd("nm-applet --indicator")
 	hl.exec_cmd("hyprpm reload -n")
@@ -543,13 +543,14 @@ hl.layer_rule({
 --- WORKSPACE ICONS ---
 -----------------------
 
+-- Keys must be lowercase (lookups are case-insensitive).
 local workspace_icons = {
 	["firefox"] = "󰈹 ",
 	["google-chrome"] = " ",
 	["glide-glide"] = " ",
 	["kitty"] = " ",
 	["com.mitchellh.ghostty"] = " ",
-	["dev.warp.Warp"] = " ",
+	["dev.warp.warp"] = " ",
 	["org.kde.dolphin"] = " ",
 	["thunar"] = " ",
 	["xdg-desktop-portal-gtk"] = " ",
@@ -558,21 +559,25 @@ local workspace_icons = {
 	["vlc"] = "󰕼 ",
 	["virt-viewer"] = "󰍹 ",
 	["remote-viewer"] = "󰍹 ",
-	["com.onepassword.OnePassword"] = "󰯅 ",
+	["com.onepassword.onepassword"] = "󰯅 ",
 	["qdbusviewer"] = " ",
 	["mpv"] = " ",
 	["qvidcap"] = " ",
-	["com.obsproject.Studio"] = " ",
-	["Audacity"] = " ",
+	["com.obsproject.studio"] = " ",
+	["audacity"] = " ",
 	["blueman-manager"] = " ",
 	["neovide"] = " ",
-	["io.missioncenter.MissionCenter"] = " ",
-	["Slack"] = " ",
-	["Docker Desktop"] = " ",
+	["io.missioncenter.missioncenter"] = " ",
+	["slack"] = " ",
+	["docker desktop"] = " ",
 	["kbd-layout-viewer"] = " ",
 	["com.system76.keyboardconfigurator"] = " ",
 	["orca-slicer"] = "🐋",
 }
+
+local function get_workspace_icon(class)
+	return type(class) == "string" and workspace_icons[class:lower()] or nil
+end
 
 -- Custom naming for each workspace based on the last active window:
 -- - If the last active window (in the workspace) has an entry in `workspace_icons`, use that icon.
@@ -597,17 +602,15 @@ local function update_workspace_name(ws)
 		return
 	end
 
-	local icon
 	local last = ws.last_window
-	if not is_ignored_window(last) and workspace_icons[last.class] then
-		icon = workspace_icons[last.class]
-	else
+	local icon = not is_ignored_window(last) and get_workspace_icon(last.class) or nil
+	if not icon then
 		local has_windows = false
 		for _, win in ipairs(ws:get_windows()) do
 			if not is_ignored_window(win) then
 				has_windows = true
-				if workspace_icons[win.class] then
-					icon = workspace_icons[win.class]
+				icon = get_workspace_icon(win.class)
+				if icon then
 					break
 				end
 			end
