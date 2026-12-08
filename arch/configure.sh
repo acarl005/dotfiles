@@ -75,6 +75,7 @@ sudo ln -fs /usr/bin/ghostty /usr/bin/gnome-terminal
 
 mkdir -p ~/.config/fcitx5/
 ln -fs "$DIR/fcitx5.profile" ~/.config/fcitx5/profile
+ln -fs "$DIR/chrome-flags.conf" ~/.config/chrome-flags.conf
 
 sudo cp "$DIR/grub/space.jpg" /boot/grub
 sudo grub-mkfont -s 32 -o /boot/grub/fonts/Inconsolata32.pf2 /usr/share/fonts/TTF/Inconsolata-Regular.ttf
