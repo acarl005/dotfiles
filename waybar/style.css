@@ -103,9 +103,15 @@ window#waybar.empty #window {
 }
 
 #custom-camera,
-#custom-recording {
+#custom-recording,
+#privacy-item {
+  padding-right: 8px;
+}
+
+#custom-camera,
+#custom-recording,
+#privacy-item image {
   color: @red;
-  padding: 0 8px;
   animation-name: blink;
   animation-duration: 1s;
   animation-timing-function: linear;

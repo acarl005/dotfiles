@@ -50,6 +50,23 @@
     "on-click": "ghostty -e alsamixer",
     "format-icons": ["", " ", " "],
   },
+  "privacy": {
+    "icon-spacing": 8,
+    "icon-size": 16,
+    "transition-duration": 250,
+    "modules": [
+      {
+        "type": "screenshare",
+        "tooltip": true,
+        "tooltip-icon-size": 18,
+      },
+      {
+        "type": "audio-in",
+        "tooltip": true,
+        "tooltip-icon-size": 18,
+      },
+    ],
+  },
   "custom/camera": {
     "exec": "fuser /dev/video* > /dev/null && echo on || true",
     "interval": 2,
