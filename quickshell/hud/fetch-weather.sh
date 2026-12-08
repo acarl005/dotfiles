@@ -12,13 +12,34 @@ if [ -f "$CFG" ]; then
   LON=$(python3 -c "import json; d=json.load(open('$CFG')); print('' if d.get('weatherLon') is None else d['weatherLon'])" 2>/dev/null || true)
 fi
 
+parse_geo() {
+  python3 -c '
+import json, math, sys
+d = json.load(sys.stdin)
+if not isinstance(d, dict):
+    sys.exit(1)
+lat, lon = d.get("lat"), d.get("lon")
+if (
+    isinstance(lat, bool) or isinstance(lon, bool)
+    or not isinstance(lat, (int, float)) or not isinstance(lon, (int, float))
+    or not math.isfinite(lat) or not math.isfinite(lon)
+):
+    sys.exit(1)
+print(f"{lat} {lon}")
+' 2>/dev/null
+}
+
 if [ -z "$LAT" ] || [ -z "$LON" ]; then
-  if [ ! -f "$GEO_CACHE" ]; then
-    curl -fsS --max-time 6 "http://ip-api.com/json/?fields=lat,lon" > "$GEO_CACHE" 2>/dev/null || true
-  fi
-  if [ -f "$GEO_CACHE" ]; then
-    LAT=$(python3 -c "import json; d=json.load(open('$GEO_CACHE')); print(d.get('lat',''))" 2>/dev/null || true)
-    LON=$(python3 -c "import json; d=json.load(open('$GEO_CACHE')); print(d.get('lon',''))" 2>/dev/null || true)
+  if [ -s "$GEO_CACHE" ] && PARSED=$(parse_geo < "$GEO_CACHE"); then
+    read -r LAT LON <<< "$PARSED"
+  else
+    GEO_RAW=$(curl -fsS --max-time 6 "http://ip-api.com/json/?fields=lat,lon" 2>/dev/null || true)
+    if [ -n "$GEO_RAW" ] && PARSED=$(parse_geo <<< "$GEO_RAW"); then
+      read -r LAT LON <<< "$PARSED"
+      GEO_TMP=$(mktemp "${GEO_CACHE}.XXXXXX")
+      printf '%s\n' "$GEO_RAW" > "$GEO_TMP"
+      mv -f "$GEO_TMP" "$GEO_CACHE"
+    fi
   fi
 fi
 

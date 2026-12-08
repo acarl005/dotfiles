@@ -116,12 +116,29 @@ fn read_avg_cpu_ghz(num_cores: usize) -> f64 {
     }
 }
 
-fn read_meminfo() -> (f64, f64, f64, f64, f64) {
+struct MemInfo {
+    total: f64,
+    used: f64,
+    cache: f64,
+    swap_total: f64,
+    swap_used: f64,
+    app: f64,
+    kern: f64,
+    file_cache: f64,
+    dirty: f64,
+}
+
+fn read_meminfo() -> MemInfo {
     let mut mem_total = 0u64;
+    let mut mem_free = 0u64;
     let mut mem_avail = 0u64;
     let mut buffers = 0u64;
     let mut cached = 0u64;
     let mut sreclaim = 0u64;
+    let mut anon_pages = 0u64;
+    let mut shmem = 0u64;
+    let mut dirty = 0u64;
+    let mut writeback = 0u64;
     let mut swap_total = 0u64;
     let mut swap_free = 0u64;
 
@@ -134,10 +151,15 @@ fn read_meminfo() -> (f64, f64, f64, f64, f64) {
             };
             match k {
                 "MemTotal:" => mem_total = v,
+                "MemFree:" => mem_free = v,
                 "MemAvailable:" => mem_avail = v,
                 "Buffers:" => buffers = v,
                 "Cached:" => cached = v,
                 "SReclaimable:" => sreclaim = v,
+                "AnonPages:" => anon_pages = v,
+                "Shmem:" => shmem = v,
+                "Dirty:" => dirty = v,
+                "Writeback:" => writeback = v,
                 "SwapTotal:" => swap_total = v,
                 "SwapFree:" => swap_free = v,
                 _ => {}
@@ -148,13 +170,29 @@ fn read_meminfo() -> (f64, f64, f64, f64, f64) {
     let used = mem_total.saturating_sub(mem_avail);
     let cache = buffers + cached + sreclaim;
     let swap_used = swap_total.saturating_sub(swap_free);
-    (
-        mem_total as f64 / kib_to_gib,
-        used as f64 / kib_to_gib,
-        cache as f64 / kib_to_gib,
-        swap_total as f64 / kib_to_gib,
-        swap_used as f64 / kib_to_gib,
-    )
+
+    // Non-overlapping physical RAM partition: app + kern + file_cache + dirty + free == mem_total
+    let allocated = mem_total.saturating_sub(mem_free);
+    let dirty_kib = dirty + writeback;
+    let app_kib = (anon_pages + shmem).min(allocated);
+    let file_cache_kib = (buffers + cached)
+        .saturating_sub(shmem)
+        .saturating_sub(dirty_kib)
+        .min(allocated.saturating_sub(app_kib));
+    let dirty_clamped = dirty_kib.min(allocated.saturating_sub(app_kib + file_cache_kib));
+    let kern_kib = allocated.saturating_sub(app_kib + file_cache_kib + dirty_clamped);
+
+    MemInfo {
+        total: mem_total as f64 / kib_to_gib,
+        used: used as f64 / kib_to_gib,
+        cache: cache as f64 / kib_to_gib,
+        swap_total: swap_total as f64 / kib_to_gib,
+        swap_used: swap_used as f64 / kib_to_gib,
+        app: app_kib as f64 / kib_to_gib,
+        kern: kern_kib as f64 / kib_to_gib,
+        file_cache: file_cache_kib as f64 / kib_to_gib,
+        dirty: dirty_clamped as f64 / kib_to_gib,
+    }
 }
 
 fn read_proc_ticks() -> HashMap<u32, (String, u64)> {
@@ -565,7 +603,7 @@ fn main() {
             0
         };
 
-        let (mem_total, mem_used, mem_cache, swap_total, swap_used) = read_meminfo();
+        let mem = read_meminfo();
 
         let cur_procs = read_proc_ticks();
         let mut by_name: HashMap<String, f64> = HashMap::new();
@@ -621,8 +659,16 @@ fn main() {
         }
         let _ = write!(
             out,
-            "],\"mem_total\":{:.2},\"mem_used\":{:.2},\"mem_cache\":{:.2},\"swap_total\":{:.2},\"swap_used\":{:.2},\"procs\":[",
-            mem_total, mem_used, mem_cache, swap_total, swap_used
+            "],\"mem_total\":{:.2},\"mem_used\":{:.2},\"mem_cache\":{:.2},\"mem_app\":{:.2},\"mem_kern\":{:.2},\"mem_file_cache\":{:.2},\"mem_dirty\":{:.4},\"swap_total\":{:.2},\"swap_used\":{:.2},\"procs\":[",
+            mem.total,
+            mem.used,
+            mem.cache,
+            mem.app,
+            mem.kern,
+            mem.file_cache,
+            mem.dirty,
+            mem.swap_total,
+            mem.swap_used
         );
         for (i, (name, pct)) in top_procs.iter().enumerate() {
             if i > 0 {

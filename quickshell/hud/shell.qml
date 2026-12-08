@@ -29,6 +29,10 @@ ShellRoot {
     property real memTotal: 32
     property real memUsed: 0
     property real memCache: 0
+    property real memApp: 0
+    property real memKern: 0
+    property real memFileCache: 0
+    property real memDirty: 0
     property real swapTotal: 32
     property real swapUsed: 0
     property var topProcs: []
@@ -160,6 +164,10 @@ ShellRoot {
                     root.memTotal = d.mem_total || 32;
                     root.memUsed = d.mem_used || 0;
                     root.memCache = d.mem_cache || 0;
+                    root.memApp = d.mem_app || 0;
+                    root.memKern = d.mem_kern || 0;
+                    root.memFileCache = d.mem_file_cache || 0;
+                    root.memDirty = d.mem_dirty || 0;
                     root.swapTotal = d.swap_total || 1;
                     root.swapUsed = d.swap_used || 0;
                     root.topProcs = d.procs || [];
@@ -310,15 +318,12 @@ ShellRoot {
                     height: 175
                     visible: root.weatherReady
 
-                    Text {
+                    GlowText {
                         anchors.horizontalCenter: parent.horizontalCenter
                         y: 0
                         text: "SURFACE ATMOSPHERE"
-                        color: "#d08fff"
-                        opacity: 0.85
-                        font.family: "Inconsolata Nerd Font"
+                        color: "#ffffff"
                         font.pixelSize: 11
-                        font.weight: Font.Bold
                         font.letterSpacing: 3
                     }
 
@@ -326,32 +331,26 @@ ShellRoot {
                         anchors.horizontalCenter: parent.horizontalCenter
                         y: 20
                         text: root.wTemp + "°C · " + root.weatherLabel(root.wCode)
-                        color: "#ffe8e5"
+                        color: "#ffffff"
                         font.pixelSize: 31
                         font.letterSpacing: 2
                     }
 
-                    Text {
+                    GlowText {
                         anchors.horizontalCenter: parent.horizontalCenter
                         y: 66
                         text: " FEELS " + root.wFeels + "°   ·   󰖝 " + root.wWindKt + " KT " + root.wWindDir + "   ·   󰖎 " + root.wHum + "%"
-                        color: "#ff9a8f"
-                        opacity: 0.92
-                        font.family: "Inconsolata Nerd Font"
+                        color: "#ffffff"
                         font.pixelSize: 13
-                        font.weight: Font.Bold
                         font.letterSpacing: 1.2
                     }
 
-                    Text {
+                    GlowText {
                         anchors.horizontalCenter: parent.horizontalCenter
                         y: 88
                         text: "+3H " + root.weatherIcon(root.wH3Code, root.wH3Day) + " " + root.wH3 + "°   ·   +6H " + root.weatherIcon(root.wH6Code, root.wH6Day) + " " + root.wH6 + "°   ·   +9H " + root.weatherIcon(root.wH9Code, root.wH9Day) + " " + root.wH9 + "°"
-                        color: "#d08fff"
-                        opacity: 0.78
-                        font.family: "Inconsolata Nerd Font"
+                        color: "#ffffff"
                         font.pixelSize: 12
-                        font.weight: Font.Bold
                         font.letterSpacing: 1.6
                     }
 
@@ -359,7 +358,7 @@ ShellRoot {
                         anchors.horizontalCenter: parent.horizontalCenter
                         y: 114
                         text: root.weatherIcon(root.wCode, root.wIsDay)
-                        color: "#ffe8e5"
+                        color: "#ffffff"
                         font.pixelSize: 44
                     }
                 }
@@ -404,54 +403,14 @@ ShellRoot {
                     ]
                 }
 
-                Column {
-                    x: 374
-                    y: 1440
-                    spacing: 15
-                    width: 242
-
-                    Repeater {
-                        model: [
-                            { lbl: "RAM", val: root.memUsed.toFixed(1) + "G", pct: root.memUsed / Math.max(0.1, root.memTotal), c1: "#bd5eff", c2: "#bd5eff" },
-                            { lbl: "CACHE", val: root.memCache.toFixed(1) + "G", pct: root.memCache / Math.max(0.1, root.memTotal), c1: "#ff5ea0", c2: "#ff5ea0" },
-                            { lbl: "SWAP", val: root.swapUsed.toFixed(1) + "G", pct: root.swapUsed / Math.max(0.1, root.swapTotal), c1: "#ff6e5e", c2: "#ff9a8f" }
-                        ]
-                        Item {
-                            id: memRow
-                            required property var modelData
-                            width: 242
-                            height: 14
-                            Text {
-                                x: 0
-                                width: 47
-                                horizontalAlignment: Text.AlignRight
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: memRow.modelData.lbl
-                                color: "#ffe8e5"
-                                font.family: "Inconsolata Nerd Font"
-                                font.pixelSize: 12
-                                font.weight: Font.Bold
-                            }
-                            ContinuousBar {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: 132
-                                height: 12
-                                value: memRow.modelData.pct
-                                startColor: memRow.modelData.c1
-                                endColor: memRow.modelData.c2
-                            }
-                            Text {
-                                x: 195
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: memRow.modelData.val
-                                color: "#ffffff"
-                                font.family: "Inconsolata Nerd Font"
-                                font.pixelSize: 12
-                                font.weight: Font.Bold
-                            }
-                        }
-                    }
+                MemoryMatrix {
+                    x: 375
+                    y: 1432
+                    memTotal: root.memTotal
+                    memApp: root.memApp
+                    memKern: root.memKern
+                    memFileCache: root.memFileCache
+                    memDirty: root.memDirty
                 }
 
                 Item {
