@@ -36,6 +36,7 @@ Scope {
         } else {
             Hyprland.dispatch(`focuswindow address:${cleaned}`);
         }
+        HyprlandData.promoteWindowToFront(cleaned);
     }
 
     function closeWindow(address) {
@@ -51,6 +52,8 @@ Scope {
     }
 
     function commitSelection() {
+        if (!GlobalStates.altTabOpen)
+            return;
         const selected = GlobalStates.altTabSelectedWindowAddress;
         GlobalStates.altTabSelectedWindowAddress = "";
         GlobalStates.altTabOpen = false;
@@ -137,6 +140,25 @@ Scope {
     }
 
     Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            if (`${event?.name ?? ""}` !== "custom")
+                return;
+
+            const payload = `${event?.data ?? ""}`.trim();
+            if (payload === "alt-tab:cycle") {
+                GlobalStates.altTabSuperHeld = true;
+                altTabScope.cycleSelection(1);
+            } else if (payload === "alt-tab:cycleBack") {
+                GlobalStates.altTabSuperHeld = true;
+                altTabScope.cycleSelection(-1);
+            } else if (payload === "alt-tab:commit") {
+                altTabScope.commitSelection();
+            }
+        }
+    }
+
+    Connections {
         target: HyprlandData
         function onSortedWindowListChanged() {
             if (!GlobalStates.altTabOpen)
@@ -173,8 +195,10 @@ Scope {
             windows: [root]
             active: false
             onCleared: () => {
-                if (root.closeOnFocusLoss && !active)
+                if (root.closeOnFocusLoss && !active) {
+                    GlobalStates.altTabSelectedWindowAddress = "";
                     GlobalStates.altTabOpen = false;
+                }
             }
         }
 
@@ -184,8 +208,9 @@ Scope {
                 if (GlobalStates.altTabOpen) {
                     keyHandler.superHeld = GlobalStates.altTabSuperHeld;
                     keyHandler.forceActiveFocus();
-                    delayedGrabTimer.start();
+                    delayedGrabTimer.restart();
                 } else {
+                    delayedGrabTimer.stop();
                     grab.active = false;
                 }
             }
@@ -350,6 +375,9 @@ Scope {
         function cycleBack() {
             GlobalStates.altTabSuperHeld = true;
             altTabScope.cycleSelection(-1);
+        }
+        function commit() {
+            altTabScope.commitSelection();
         }
     }
 }

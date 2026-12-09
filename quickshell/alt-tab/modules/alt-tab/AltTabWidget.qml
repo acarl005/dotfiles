@@ -134,13 +134,14 @@ Item {
 
                 Repeater {
                     model: ScriptModel {
+                        objectProp: "address"
                         values: root.sortedWindows
                     }
                     delegate: AltTabWindow {
                         required property var modelData
                         required property int index
                         readonly property string address: `${modelData?.address ?? ""}`
-                        windowData: modelData
+                        windowData: HyprlandData.windowByAddress[address] ?? modelData
                         toplevel: root.toplevelByAddress[address] ?? null
                         scale: root.scale
                         cardWidth: root.cardWidth
