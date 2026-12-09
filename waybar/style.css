@@ -111,12 +111,11 @@ window#waybar.empty #window {
 #custom-camera,
 #custom-recording,
 #privacy-item image {
-  color: @red;
+  color: @brightRed;
   animation-name: blink;
   animation-duration: 1s;
-  animation-timing-function: linear;
+  animation-timing-function: steps(2, end);
   animation-iteration-count: infinite;
-  animation-direction: alternate;
 }
 
 #custom-appmenu {
@@ -141,20 +140,21 @@ window#waybar.empty #window {
 }
 
 @keyframes blink {
-  to {
+  0% {
+    color: @brightRed;
+  }
+  50% {
     color: @text;
+  }
+  100% {
+    color: @brightRed;
   }
 }
 
 #cpu.critical,
 #battery.critical:not(.charging),
 #temperature.critical {
-  color: @red;
-  animation-name: blink;
-  animation-duration: 2.5s;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-  animation-direction: alternate;
+  color: @brightRed;
 }
 
 label:focus {

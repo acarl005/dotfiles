@@ -118,6 +118,8 @@ if grep -q 'resume=' /etc/default/grub; then
   fi
 fi
 
+sudo install -Dm644 "$DIR/systemd/logind.conf.d/20-kill-user-processes.conf" /etc/systemd/logind.conf.d/20-kill-user-processes.conf
+
 if [ -d /sys/module/hid_asus ]; then
   sudo install -Dm755 "$DIR/systemd/system-sleep/hid-asus-reload" /usr/lib/systemd/system-sleep/hid-asus-reload
 fi

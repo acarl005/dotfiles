@@ -66,6 +66,12 @@
         "tooltip-icon-size": 18,
       },
     ],
+    "ignore": [
+      {
+        "type": "audio-in",
+        "name": "cava",
+      },
+    ],
   },
   "custom/camera": {
     "exec": "fuser /dev/video* > /dev/null && echo on || true",
