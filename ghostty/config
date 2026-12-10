@@ -5,7 +5,7 @@ font-feature = "-calt, -liga, -dlig"
 shell-integration-features = cursor,sudo,title,ssh-terminfo,ssh-env
 
 keybind = ctrl+t=new_tab
-keybind = ctrl+w=close_surface
+keybind = ctrl+shift+w=close_surface
 keybind = ctrl+shift+left=move_tab:-1
 keybind = ctrl+shift+right=move_tab:+1
 keybind = ctrl+shift+k=clear_screen
