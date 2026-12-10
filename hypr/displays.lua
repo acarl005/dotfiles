@@ -208,6 +208,70 @@ local function target_monitor_for(monitors, id)
 	return monitors[((id - 1) % #monitors) + 1]
 end
 
+local function monitor_logical_bounds(mon)
+	if
+		not mon
+		or not mon.scale
+		or mon.scale <= 0
+		or not mon.width
+		or mon.width <= 0
+		or not mon.height
+		or mon.height <= 0
+	then
+		return nil
+	end
+	local w = mon.width / mon.scale
+	local h = mon.height / mon.scale
+	if mon.transform and (mon.transform % 2 == 1) then
+		w, h = h, w
+	end
+	return { x = mon.x or 0, y = mon.y or 0, w = w, h = h }
+end
+
+-- Center any mapped floating window that has zero overlap with all active monitors
+-- (e.g. stranded in dead coordinates after a dock disconnect or failed DRM restore).
+local function rescue_offscreen_floating_windows(monitors)
+	local bounds_by_name = {}
+	local all_bounds = {}
+	for _, mon in ipairs(monitors) do
+		local b = monitor_logical_bounds(mon)
+		if b then
+			bounds_by_name[mon.name] = b
+			table.insert(all_bounds, b)
+		end
+	end
+	if #all_bounds == 0 then
+		return
+	end
+
+	for _, win in ipairs(hl.get_windows()) do
+		if win.floating and win.mapped and not win.hidden and win.at and win.size and win.address then
+			local wx, wy = win.at.x, win.at.y
+			local ww, wh = win.size.x, win.size.y
+			if ww and wh and ww > 0 and wh > 0 then
+				local visible = false
+				for _, b in ipairs(all_bounds) do
+					if wx + ww > b.x and wx < b.x + b.w and wy + wh > b.y and wy < b.y + b.h then
+						visible = true
+						break
+					end
+				end
+				if not visible then
+					local target = (win.monitor and bounds_by_name[win.monitor.name]) or all_bounds[1]
+					local tx = math.floor(target.x + math.max(0, (target.w - ww) / 2))
+					local ty = math.floor(target.y + math.max(0, (target.h - wh) / 2))
+					hl.dispatch(hl.dsp.window.move({
+						x = tx,
+						y = ty,
+						exact = true,
+						window = "address:" .. win.address,
+					}))
+				end
+			end
+		end
+	end
+end
+
 -- Key rules by workspace id (not id:monitor) and disable the old rule before creating a replacement
 -- when a workspace's target monitor changes, so stale persistent rules don't accumulate or conflict.
 local function sync_persistent_workspaces(monitors, count)
@@ -336,6 +400,8 @@ function M.redistribute()
 			mon:set_workspace(candidate)
 		end
 	end
+
+	rescue_offscreen_floating_windows(monitors)
 end
 
 function M.sync()
