@@ -349,12 +349,38 @@ hl.bind(mainMod .. " + up", hl.dsp.focus({ direction = "up" }), { description = 
 hl.bind(mainMod .. " + down", hl.dsp.focus({ direction = "down" }), { description = "Focus down" })
 add_cheatsheet("Windows", mainMod .. " + Arrows", "Move focus")
 
-hl.bind("ALT + TAB", hl.dsp.exec_cmd("qs ipc -c alt-tab call alt-tab cycle"), { description = "Cycle windows forward" })
-hl.bind(
-	"ALT + SHIFT + TAB",
-	hl.dsp.exec_cmd("qs ipc -c alt-tab call alt-tab cycleBack"),
-	{ description = "Cycle windows backward" }
-)
+local alt_tab_active = false
+
+local function alt_tab_cycle(event_name)
+	hl.dispatch(hl.dsp.event(event_name))
+	if hl.is_key_down("Alt_L") or hl.is_key_down("Alt_R") then
+		alt_tab_active = true
+	else
+		alt_tab_active = false
+		hl.dispatch(hl.dsp.event("alt-tab:commit"))
+	end
+end
+
+local function alt_tab_release(other_alt)
+	if not alt_tab_active or hl.is_key_down(other_alt) then
+		return
+	end
+	alt_tab_active = false
+	hl.dispatch(hl.dsp.event("alt-tab:commit"))
+end
+
+hl.bind("ALT + TAB", function()
+	alt_tab_cycle("alt-tab:cycle")
+end, { description = "Cycle windows forward" })
+hl.bind("ALT + SHIFT + TAB", function()
+	alt_tab_cycle("alt-tab:cycleBack")
+end, { description = "Cycle windows backward" })
+hl.bind("Alt_L", function()
+	alt_tab_release("Alt_R")
+end, { release = true, transparent = true, non_consuming = true, ignore_mods = true })
+hl.bind("Alt_R", function()
+	alt_tab_release("Alt_L")
+end, { release = true, transparent = true, non_consuming = true, ignore_mods = true })
 add_cheatsheet("Windows", "ALT + Tab / Shift+Tab", "Cycle windows")
 
 bind(
