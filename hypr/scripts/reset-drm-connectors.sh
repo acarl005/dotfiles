@@ -118,10 +118,8 @@ fi
 MODE="${DETECTED[0]}"
 TARGETS=("${DETECTED[@]:1}")
 
-STATUS_FILES=()
 NAMES=()
 for dir in "${TARGETS[@]}"; do
-	STATUS_FILES+=("$dir/status")
 	NAMES+=("$(basename "$dir")")
 done
 
@@ -136,16 +134,28 @@ else
 	notify "No EDID mismatch detected; resetting external connector(s): ${NAMES[*]}"
 fi
 
+# Writing to .../status updates the kernel connector state without emitting a
+# DRM hotplug uevent, so synthesize a udev change event on the parent card
+# after both "off" and "detect" so Aquamarine actually sees the disconnect and
+# reconnect and re-reads the EDID.
 if pkexec sh -c '
-	for f in "$@"; do
-		printf "off\n" > "$f"
+	for dir in "$@"; do
+		status="$dir/status"
+		uevent="$dir/device/uevent"
+		printf "off\n" > "$status"
+		if [ -w "$uevent" ]; then
+			printf "change\n" > "$uevent" || true
+		fi
 		sleep 1
-		printf "detect\n" > "$f"
+		printf "detect\n" > "$status"
+		if [ -w "$uevent" ]; then
+			printf "change\n" > "$uevent" || true
+		fi
 		if [ $# -gt 1 ]; then
 			sleep 1
 		fi
 	done
-' _ "${STATUS_FILES[@]}"; then
+' _ "${TARGETS[@]}"; then
 	notify "Display recovery complete: ${NAMES[*]}"
 else
 	notify -u critical "Display recovery cancelled or failed."
