@@ -5,6 +5,7 @@ set -e
 DIR="$(dirname "$(readlink -f $0)")"
 
 mkdir -p ~/.config/{powershell,fish}
+mkdir ~/.config/fish/completions
 
 rm -rf ~/.config/nvim
 ln -i -s "$DIR/nvim" ~/.config/nvim
@@ -18,8 +19,7 @@ ln -fs "$DIR/.ripgreprc" ~/.ripgreprc
 ln -fs "$DIR/common-config.sh" ~/common-config.sh
 ln -fs "$DIR/config.zsh" ~/config.zsh
 ln -fs "$DIR/fish/config.fish" ~/.config/fish/config.fish
-[ -L ~/.config/fish/completions ] && rm ~/.config/fish/completions
-ln -s "$DIR/fish/completions" ~/.config/fish/completions
+ln -fs "$DIR/fish/completions/hyprctl.fish" ~/.config/fish/completions/hyprctl.fish
 ln -fs "$DIR/Microsoft.PowerShell_profile.ps1" ~/.config/powershell
 ln -fs "$DIR/.gitconfig" ~/.gitconfig
 ln -fs "$DIR/.gitignore_global" ~/.gitignore_global

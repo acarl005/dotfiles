@@ -598,7 +598,9 @@ local workspace_icons = {
 	["docker desktop"] = " ",
 	["kbd-layout-viewer"] = " ",
 	["com.system76.keyboardconfigurator"] = " ",
-	["orca-slicer"] = "🐋",
+	["orca-slicer"] = " ",
+	["org.freecad.freecad"] = " ",
+	["gimp"] = " ",
 }
 
 local function get_workspace_icon(class)
