@@ -304,6 +304,8 @@ struct SensorPaths {
     battery: Option<PathBuf>,
     dgpu_runtime_status: Option<PathBuf>,
     dgpu_power_state: Option<PathBuf>,
+    dgpu_active_time: Option<PathBuf>,
+    dgpu_suspended_time: Option<PathBuf>,
 }
 
 fn discover_sensors() -> SensorPaths {
@@ -315,6 +317,8 @@ fn discover_sensors() -> SensorPaths {
         battery: None,
         dgpu_runtime_status: None,
         dgpu_power_state: None,
+        dgpu_active_time: None,
+        dgpu_suspended_time: None,
     };
 
     if let Ok(entries) = fs::read_dir("/sys/class/hwmon") {
@@ -375,6 +379,8 @@ fn discover_sensors() -> SensorPaths {
                     if ps.exists() {
                         sp.dgpu_power_state = Some(ps);
                     }
+                    sp.dgpu_active_time = Some(p.join("power/runtime_active_time"));
+                    sp.dgpu_suspended_time = Some(p.join("power/runtime_suspended_time"));
                     break;
                 }
             }
@@ -577,6 +583,18 @@ fn main() {
             .as_ref()
             .and_then(|p| read_trimmed(p))
             .unwrap_or_else(|| "unknown".to_string());
+        let dgpu_active_s = sensors
+            .dgpu_active_time
+            .as_ref()
+            .and_then(|p| read_u64(p))
+            .unwrap_or(0)
+            / 1000;
+        let dgpu_suspended_s = sensors
+            .dgpu_suspended_time
+            .as_ref()
+            .and_then(|p| read_u64(p))
+            .unwrap_or(0)
+            / 1000;
         let dgpu_util = if dgpu_state.eq_ignore_ascii_case("D0") {
             let since = *dgpu_d0_since.get_or_insert(now);
             if now.duration_since(since) < DGPU_D0_GRACE {
@@ -678,7 +696,7 @@ fn main() {
         }
         let _ = writeln!(
             out,
-            "],\"cpu_fan\":{},\"gpu_fan\":{},\"nvme_temp\":{:.1},\"power_w\":{:.1},\"bat_pct\":{},\"bat_status\":\"{}\",\"dgpu\":\"{}\",\"dgpu_state\":\"{}\",\"dgpu_util\":{},\"rx_mbs\":{:.2},\"tx_mbs\":{:.2},\"disk_root\":{:.1},\"disk_home\":{:.1},\"disk_tb\":{:.2},\"disk_io\":{:.2}}}",
+            "],\"cpu_fan\":{},\"gpu_fan\":{},\"nvme_temp\":{:.1},\"power_w\":{:.1},\"bat_pct\":{},\"bat_status\":\"{}\",\"dgpu\":\"{}\",\"dgpu_state\":\"{}\",\"dgpu_util\":{},\"dgpu_active_s\":{},\"dgpu_suspended_s\":{},\"rx_mbs\":{:.2},\"tx_mbs\":{:.2},\"disk_root\":{:.1},\"disk_home\":{:.1},\"disk_tb\":{:.2},\"disk_io\":{:.2}}}",
             cpu_fan,
             gpu_fan,
             nvme_temp,
@@ -688,6 +706,8 @@ fn main() {
             json_escape(&dgpu_status),
             json_escape(&dgpu_state),
             dgpu_util,
+            dgpu_active_s,
+            dgpu_suspended_s,
             rx_mbs,
             tx_mbs,
             cached_disk.0,

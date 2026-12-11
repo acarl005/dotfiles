@@ -46,6 +46,8 @@ ShellRoot {
     property string dgpuStatus: "suspended"
     property string dgpuState: "D3cold"
     property int dgpuUtil: 0
+    property int dgpuActiveSecs: 0
+    property int dgpuSuspendedSecs: 0
 
     property real rxMbs: 0
     property real txMbs: 0
@@ -130,9 +132,7 @@ ShellRoot {
         const d = Math.floor(secs / 86400);
         const h = Math.floor((secs % 86400) / 3600);
         const m = Math.floor((secs % 3600) / 60);
-        const hh = h < 10 ? "0" + h : String(h);
-        const mm = m < 10 ? "0" + m : String(m);
-        return d > 0 ? (d + "d " + hh + "h " + mm + "m") : (hh + "h " + mm + "m");
+        return d > 0 ? (d + "d " + h + "h " + m + "m") : (h + "h " + m + "m");
     }
 
     function weatherIcon(code, isDay) {
@@ -204,6 +204,8 @@ ShellRoot {
                     root.dgpuStatus = d.dgpu || "suspended";
                     root.dgpuState = d.dgpu_state || (root.dgpuStatus === "active" ? "D0" : "D3cold");
                     root.dgpuUtil = d.dgpu_util || 0;
+                    root.dgpuActiveSecs = d.dgpu_active_s || 0;
+                    root.dgpuSuspendedSecs = d.dgpu_suspended_s || 0;
 
                     root.rxMbs = d.rx_mbs || 0;
                     root.txMbs = d.tx_mbs || 0;
@@ -662,8 +664,8 @@ ShellRoot {
                         Text {
                             x: 0; y: 34
                             text: dgpuItem.isAwake
-                                  ? "NVIDIA RTX · AWAKE"
-                                  : (dgpuItem.stateKey === "d3cold" ? "SUSPENDED · 0.0W" : "NVIDIA RTX · SUSPENDED")
+                                  ? "AWAKE · " + root.formatUptime(root.dgpuActiveSecs)
+                                  : "SUSPENDED · " + root.formatUptime(root.dgpuSuspendedSecs)
                             color: "#ffe8e5"
                             opacity: 0.68
                             font.family: "Inconsolata Nerd Font"
