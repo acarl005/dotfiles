@@ -46,7 +46,8 @@ sudo pacman -Syu kitty ghostty fish neovim man-pages man-db hyprland hyprpm hypr
   nwg-dock-hyprland xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk tmux thunar tumbler firefox htop powertop brightnessctl unzip wofi \
   eza ripgrep fd fzf zoxide tldr bat onefetch jq jless starship rustup git-delta ttf-inconsolata ttf-inconsolata-nerd yazi mpv vlc vlc-plugin-ffmpeg less \
   fastfetch greetd gnome-themes-extra swaync swayosd gvfs grim slurp blueman wiremix resvg socat network-manager-applet inetutils python-pipx wf-recorder spotify-launcher \
-  noto-fonts-emoji adobe-source-han-sans-cn-fonts fcitx5 fcitx5-configtool fcitx5-chinese-addons keyd quickshell cava qt5ct qt6ct gnome-keyring libsecret v4l-utils
+  noto-fonts-emoji adobe-source-han-sans-cn-fonts fcitx5 fcitx5-configtool fcitx5-chinese-addons keyd quickshell cava qt5ct qt6ct gnome-keyring libsecret v4l-utils \
+  cups cups-filters cups-browsed avahi system-config-printer ghostscript
 
 systemctl --user enable --now gnome-keyring-daemon.socket
 
@@ -142,9 +143,8 @@ if pacman -Qq nvidia-utils >/dev/null 2>&1; then
   fi
 fi
 
-sudo systemctl enable --now blueman-mechanism.service
-sudo systemctl enable --now bluetooth
-sudo systemctl enable --now swayosd-libinput-backend.service
+sudo systemctl enable --now blueman-mechanism.service bluetooth swayosd-libinput-backend.service cups avahi-daemon cups-browsed
+
 if [ -d /sys/module/asus_nb_wmi ]; then
   sudo pacman -S --needed asusctl rog-control-center
   sudo systemctl disable --now power-profiles-daemon.service 2>/dev/null || true
