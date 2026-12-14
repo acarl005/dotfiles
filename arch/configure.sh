@@ -47,7 +47,7 @@ sudo pacman -Syu kitty ghostty fish neovim man-pages man-db hyprland hyprpm hypr
   eza ripgrep fd fzf zoxide tldr bat onefetch jq jless starship rustup git-delta ttf-inconsolata ttf-inconsolata-nerd yazi mpv vlc vlc-plugin-ffmpeg less \
   fastfetch greetd gnome-themes-extra swaync swayosd gvfs grim slurp blueman wiremix resvg socat network-manager-applet inetutils python-pipx wf-recorder spotify-launcher \
   noto-fonts-emoji adobe-source-han-sans-cn-fonts fcitx5 fcitx5-configtool fcitx5-chinese-addons keyd quickshell cava qt5ct qt6ct gnome-keyring libsecret v4l-utils \
-  cups cups-filters cups-browsed avahi system-config-printer ghostscript
+  cups cups-filters cups-browsed avahi system-config-printer ghostscript kmscon
 
 systemctl --user enable --now gnome-keyring-daemon.socket
 
@@ -59,6 +59,10 @@ fi
 sudo mkdir -p /etc/keyd
 sudo ln -fs "$DIR/keyd/default.conf" /etc/keyd/default.conf
 sudo systemctl enable --now keyd
+
+sudo mkdir -p /etc/kmscon
+sudo ln -fs "$DIR/kmscon/kmscon.conf" /etc/kmscon/kmscon.conf
+sudo ln -fs /usr/lib/systemd/system/kmsconvt@.service /etc/systemd/system/getty.target.wants/kmsconvt@tty2.service
 
 chsh -s /bin/fish
 starship preset plain-text-symbols -o ~/.config/starship-tty.toml --force

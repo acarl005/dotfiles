@@ -1,3 +1,11 @@
+if vim.env.NO_NERD_FONT or vim.env.TERM == "linux" then
+  vim.opt.termguicolors = false
+  vim.api.nvim_create_autocmd("UIEnter", {
+    once = true,
+    callback = function() vim.opt.termguicolors = false end,
+  })
+end
+
 vim.api.nvim_create_user_command(
   "Trim",
   ":let _s=@/<Bar>:%s/\\s\\+$//e<Bar>:let @/=_s",

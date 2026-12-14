@@ -3,7 +3,7 @@ return {
   "AstroNvim/astroui",
   ---@type AstroUIOpts
   opts = {
-    colorscheme = "cyberdream",
+    colorscheme = (vim.env.NO_NERD_FONT or vim.env.TERM == "linux") and "default" or "cyberdream",
     icons = {
       -- configure the loading of the lsp in the status line
       LSPLoading1 = "⠋",

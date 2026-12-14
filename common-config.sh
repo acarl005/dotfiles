@@ -21,6 +21,8 @@ fi
 if [[ $TERM == linux ]]; then
   export NO_NERD_FONT=1
   export STARSHIP_CONFIG="$HOME/.config/starship-tty.toml"
+elif [[ -n "$NO_NERD_FONT" && "$TERM" == tmux-256color ]]; then
+  export TERM=tmux
 fi
 
 alias of=onefetch

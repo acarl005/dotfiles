@@ -41,6 +41,9 @@ return {
       image = {
         force = vim.env.TERM_PROGRAM == "WarpTerminal",
       },
+      indent = {
+        enabled = not (vim.env.NO_NERD_FONT or vim.env.TERM == "linux"),
+      },
       picker = {
         previewers = {
           file = {

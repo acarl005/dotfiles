@@ -17,6 +17,8 @@ end
 if test "$TERM" = linux
   set -gx NO_NERD_FONT 1
   set -gx STARSHIP_CONFIG ~/.config/starship-tty.toml
+else if set -q NO_NERD_FONT; and test "$TERM" = tmux-256color
+  set -gx TERM tmux
 end
 
 if status is-interactive
