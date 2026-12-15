@@ -30,10 +30,6 @@ ln -s "$DIR/qt" ~/.config/qt5ct
 ln -s "$DIR/qt" ~/.config/qt6ct
 [ -L ~/.config/quickshell ] && rm ~/.config/quickshell
 ln -s "$DIR/quickshell" ~/.config/quickshell
-[ -L ~/.config/nwg-dock-hyprland ] && rm ~/.config/nwg-dock-hyprland
-ln -s "$DIR/nwg-dock-hyprland" ~/.config/nwg-dock-hyprland
-mkdir -p ~/.cache
-ln -fs "$DIR/nwg-dock-hyprland/pinned" ~/.cache/nwg-dock-pinned
 [ -L ~/.config/wireplumber ] && rm ~/.config/wireplumber
 ln -s "$DIR/wireplumber" ~/.config/wireplumber
 
@@ -43,7 +39,7 @@ ln -fs "$DIR/applications/hypr-cheatsheet.desktop" ~/.local/share/applications/h
 ln -fs "$DIR/applications/extract-zip.desktop" ~/.local/share/applications/extract-zip.desktop
 
 sudo pacman -Syu kitty ghostty fish neovim man-pages man-db hyprland hyprpm hyprpaper hypridle hyprlock hyprcursor hyprpolkitagent waybar egl-wayland wl-clipboard \
-  nwg-dock-hyprland xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk tmux thunar tumbler firefox htop powertop brightnessctl unzip wofi \
+  xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk tmux thunar tumbler ristretto firefox htop powertop brightnessctl unzip wofi \
   eza ripgrep fd fzf zoxide tldr bat onefetch jq jless starship rustup git-delta ttf-inconsolata ttf-inconsolata-nerd yazi mpv vlc vlc-plugin-ffmpeg less \
   fastfetch greetd gnome-themes-extra swaync swayosd gvfs grim slurp blueman wiremix resvg socat network-manager-applet inetutils python-pipx wf-recorder spotify-launcher \
   noto-fonts-emoji adobe-source-han-sans-cn-fonts fcitx5 fcitx5-configtool fcitx5-chinese-addons keyd quickshell cava qt5ct qt6ct gnome-keyring libsecret v4l-utils \
@@ -69,6 +65,7 @@ starship preset plain-text-symbols -o ~/.config/starship-tty.toml --force
 xdg-mime default nvim.desktop text/plain
 xdg-mime default thunar.desktop inode/directory
 xdg-mime default extract-zip.desktop application/zip
+xdg-mime default org.xfce.ristretto.desktop image/png image/gif image/jpeg image/bmp image/tiff image/svg+xml image/webp
 
 rustup default stable
 cargo install --locked mdcat rusty-rain

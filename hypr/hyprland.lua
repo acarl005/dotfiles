@@ -50,9 +50,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("qs -c alt-tab")
 	hl.exec_cmd("qs -c cheatsheet -n")
 	hl.exec_cmd("qs -c hud")
-	hl.exec_cmd(
-		'nwg-dock-hyprland -d -hd 0 -i 26 -mb 8 -w 10 -iw "1,2,3,4,5,6,7,8,9,10,special" -ico "$HOME/.config/nwg-dock-hyprland/grid.svg" -g "wofi org.quickshell quickshell" -c "wofi --allow-images --normal-window --no-actions --show drun"'
-	)
+	hl.exec_cmd("qs -c dock")
 	-- TODO: do this better.
 	-- There's some race condition happening here where the `blueman-applet` depends on something else
 	-- initializing first in order to register itself as the auth agent. Might be the
@@ -409,7 +407,14 @@ bind(
 	"Toggle keybindings cheatsheet"
 )
 bind("System & UI", mainMod .. " + N", hl.dsp.exec_cmd("swaync-client -t -sw"), "Toggle notifications")
-bind("System & UI", mainMod .. " + D", hl.dsp.exec_cmd("pkill -RTMIN+1 -f '^nwg-dock-hyprland'"), "Toggle dock")
+bind(
+	"System & UI",
+	mainMod .. " + D",
+	hl.dsp.exec_cmd(
+		"qs ipc -c dock call dock toggle || (qs -c dock -d && sleep 0.3 && qs ipc -c dock call dock toggle)"
+	),
+	"Toggle dock"
+)
 bind(
 	"System & UI",
 	mainMod .. " + B",
@@ -560,12 +565,6 @@ hl.window_rule({
 	no_focus = true,
 })
 
-hl.layer_rule({
-	name = "dock-animation",
-	match = { namespace = "nwg-dock" },
-	animation = "slide bottom",
-})
-
 -----------------------
 --- WORKSPACE ICONS ---
 -----------------------
@@ -602,6 +601,7 @@ local workspace_icons = {
 	["orca-slicer"] = " ",
 	["org.freecad.freecad"] = " ",
 	["gimp"] = " ",
+	["org.xfce.ristretto"] = " ",
 }
 
 local function get_workspace_icon(class)
@@ -686,79 +686,3 @@ for _, event in ipairs({
 end
 
 update_all_workspaces()
-
------------------------
---- DOCK VISIBILITY ---
------------------------
-
--- Show nwg-dock-hyprland when the active workspace has no non-ignored windows,
--- and hide it otherwise.
-local dock_visible = nil
-local dock_workspace = nil
-
-local function is_dock_ready()
-	return #hl.get_layers({ namespace = "hotspot" }) > 0 or #hl.get_layers({ namespace = "nwg-dock" }) > 0
-end
-
-local function workspace_has_windows(ws)
-	if not ws then
-		return false
-	end
-	for _, win in ipairs(ws:get_windows()) do
-		if not is_ignored_window(win) then
-			return true
-		end
-	end
-	return false
-end
-
-local function update_dock_visibility()
-	if not is_dock_ready() then
-		return
-	end
-
-	local ws = hl.get_active_workspace()
-	local special_ws = hl.get_active_special_workspace()
-	local should_show = not workspace_has_windows(ws) and not workspace_has_windows(special_ws)
-	local ws_id = ws and ws.id or nil
-
-	if should_show then
-		if not dock_visible or ws_id ~= dock_workspace then
-			dock_visible = true
-			dock_workspace = ws_id
-			hl.exec_cmd("pkill -RTMIN+2 -f '^nwg-dock-hyprland'")
-		end
-	elseif dock_visible ~= false then
-		dock_visible = false
-		dock_workspace = ws_id
-		hl.exec_cmd("pkill -RTMIN+3 -f '^nwg-dock-hyprland'")
-	end
-end
-
-hl.on("layer.opened", function(layer)
-	if layer and (layer.namespace == "hotspot" or layer.namespace == "nwg-dock") and dock_visible == nil then
-		update_dock_visibility()
-	end
-end)
-
-hl.on("layer.closed", function(layer)
-	if layer and (layer.namespace == "hotspot" or layer.namespace == "nwg-dock") and not is_dock_ready() then
-		dock_visible = nil
-		dock_workspace = nil
-	end
-end)
-
-for _, event in ipairs({
-	"workspace.active",
-	"workspace.special_active",
-	"monitor.focused",
-	"window.open",
-	"window.close",
-	"window.destroy",
-	"window.move_to_workspace",
-	"config.reloaded",
-}) do
-	hl.on(event, update_dock_visibility)
-end
-
-update_dock_visibility()
