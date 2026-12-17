@@ -28,6 +28,8 @@ fi
 alias of=onefetch
 if [[ -n "$NO_NERD_FONT" ]]; then
   alias ff='fastfetch -c ~/.config/fastfetch/clean.jsonc'
+elif [[ "$TERM" == kmscon ]]; then
+  alias ff='fastfetch --logo-type chafa'
 else
   alias ff=fastfetch
 fi
@@ -38,6 +40,8 @@ if [[ $- =~ "i" ]]; then
   elif command -v fastfetch >/dev/null; then
     if [[ -n "$NO_NERD_FONT" ]]; then
       fastfetch -c ~/.config/fastfetch/clean.jsonc
+    elif [[ "$TERM" == kmscon ]]; then
+      fastfetch --logo-type chafa
     else
       fastfetch
     fi

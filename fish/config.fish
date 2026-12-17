@@ -24,6 +24,8 @@ end
 if status is-interactive
   if set -q NO_NERD_FONT
     alias ff='fastfetch -c ~/.config/fastfetch/clean.jsonc'
+  else if test "$TERM" = kmscon
+    alias ff='fastfetch --logo-type chafa'
   else
     alias ff=fastfetch
   end
@@ -37,6 +39,8 @@ if status is-interactive
   else if type -q fastfetch
     if set -q NO_NERD_FONT
       fastfetch -c ~/.config/fastfetch/clean.jsonc
+    else if test "$TERM" = kmscon
+      fastfetch --logo-type chafa
     else
       fastfetch
     end
