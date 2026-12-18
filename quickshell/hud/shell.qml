@@ -81,6 +81,17 @@ ShellRoot {
     property var cavaBars: []
     property bool cavaActive: false
 
+    property bool updatesReady: false
+    property bool updatesError: false
+    property int updatesTotal: 0
+    property string updatesCheckedAt: ""
+    property var updatesItems: []
+
+    property bool kernelLogReady: false
+    property int kernelLogWarn: 0
+    property int kernelLogErr: 0
+    property var kernelLogItems: []
+
     readonly property bool desktopCovered: {
         const ws = Hyprland.focusedWorkspace;
         return ws ? Boolean(ws.hasFullscreen) : false;
@@ -91,6 +102,9 @@ ShellRoot {
             telemetryProc.write(desktopCovered ? "pause\n" : "resume\n");
         }
         syncCavaProcess();
+        if (!desktopCovered && !kernelLogProc.running) {
+            kernelLogProc.running = true;
+        }
     }
 
     readonly property var defaultAudioSink: Pipewire.defaultAudioSink
@@ -312,6 +326,59 @@ ShellRoot {
         onTriggered: weatherProc.running = true
     }
 
+    Process {
+        id: updatesProc
+        running: true
+        command: [Qt.resolvedUrl("fetch-updates.sh").toString().replace("file://", "")]
+        stdout: SplitParser {
+            onRead: line => {
+                try {
+                    const u = JSON.parse(line);
+                    root.updatesTotal = u.total || 0;
+                    root.updatesCheckedAt = u.checked_at || "";
+                    root.updatesItems = u.items || [];
+                    root.updatesError = Boolean(u.error);
+                    root.updatesReady = true;
+                } catch (e) {}
+            }
+        }
+    }
+
+    Timer {
+        interval: 30 * 60 * 1000
+        running: true
+        repeat: true
+        onTriggered: {
+            if (!updatesProc.running) updatesProc.running = true;
+        }
+    }
+
+    Process {
+        id: kernelLogProc
+        running: true
+        command: [Qt.resolvedUrl("fetch-kernel-logs.sh").toString().replace("file://", "")]
+        stdout: SplitParser {
+            onRead: line => {
+                try {
+                    const k = JSON.parse(line);
+                    root.kernelLogItems = k.items || [];
+                    root.kernelLogWarn = k.warn || 0;
+                    root.kernelLogErr = k.err || 0;
+                    root.kernelLogReady = true;
+                } catch (e) {}
+            }
+        }
+    }
+
+    Timer {
+        interval: 5 * 1000
+        running: !root.desktopCovered
+        repeat: true
+        onTriggered: {
+            if (!kernelLogProc.running) kernelLogProc.running = true;
+        }
+    }
+
     Variants {
         model: Quickshell.screens
 
@@ -346,7 +413,7 @@ ShellRoot {
 
                 CanopyLadder {
                     x: 40
-                    y: 240
+                    y: 100
                     isLeft: true
                     title: "  AUDIO // VOL"
                     value: root.volumeVal
@@ -356,12 +423,32 @@ ShellRoot {
 
                 CanopyLadder {
                     x: 2330
-                    y: 240
+                    y: 100
                     isLeft: false
                     title: "POWER // BAT  "
                     value: root.batPct / 100.0
                     valueText: root.batPct + "%" + (root.batStatus === "Charging" ? " 󱐋" : "")
                     subText: root.batStatus === "Charging" ? "AC · CHG" : (root.batStatus === "Full" ? "AC · FULL" : "BAT · " + root.powerW.toFixed(1) + "W")
+                }
+
+                UpdatesPanel {
+                    x: 54
+                    y: 804
+                    ready: root.updatesReady
+                    hasError: root.updatesError
+                    paused: root.desktopCovered
+                    totalCount: root.updatesTotal
+                    checkedAt: root.updatesCheckedAt
+                    items: root.updatesItems
+                }
+
+                KernelLogPanel {
+                    x: 1966
+                    y: 804
+                    ready: root.kernelLogReady
+                    warnCount: root.kernelLogWarn
+                    errCount: root.kernelLogErr
+                    items: root.kernelLogItems
                 }
 
                 Item {
@@ -419,7 +506,7 @@ ShellRoot {
 
                 GlowText {
                     x: 72
-                    y: 1102
+                    y: 1136
                     text: "COMPUTE & MEMORY"
                     color: "#ffffff"
                     font.pixelSize: 12
@@ -548,7 +635,7 @@ ShellRoot {
 
                 GlowText {
                     x: 2488 - implicitWidth
-                    y: 1102
+                    y: 1136
                     text: "IO & POWER"
                     color: "#ffffff"
                     font.pixelSize: 12
