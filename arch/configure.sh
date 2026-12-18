@@ -39,11 +39,11 @@ ln -fs "$DIR/applications/hypr-cheatsheet.desktop" ~/.local/share/applications/h
 ln -fs "$DIR/applications/extract-zip.desktop" ~/.local/share/applications/extract-zip.desktop
 
 sudo pacman -Syu kitty ghostty fish neovim man-pages man-db hyprland hyprpm hyprpaper hypridle hyprlock hyprcursor hyprpolkitagent waybar egl-wayland wl-clipboard \
-  xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk tmux thunar tumbler ristretto firefox htop powertop brightnessctl unzip wofi \
-  eza ripgrep fd fzf zoxide tldr bat onefetch jq jless starship rustup git-delta ttf-inconsolata ttf-inconsolata-nerd yazi mpv vlc vlc-plugin-ffmpeg less \
+  xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk tmux thunar thunar-volman ffmpegthumbnailer tumbler firefox htop powertop brightnessctl wofi \
+  eza ripgrep fd fzf zoxide tldr bat onefetch jq jless starship rustup git-delta ttf-inconsolata ttf-inconsolata-nerd yazi ristretto mpv vlc vlc-plugin-ffmpeg less unzip \
   fastfetch greetd gnome-themes-extra swaync swayosd gvfs grim slurp blueman wiremix resvg socat network-manager-applet inetutils python-pipx wf-recorder spotify-launcher \
   noto-fonts-emoji adobe-source-han-sans-cn-fonts fcitx5 fcitx5-configtool fcitx5-chinese-addons keyd quickshell cava qt5ct qt6ct gnome-keyring libsecret v4l-utils \
-  cups cups-filters cups-browsed avahi system-config-printer ghostscript kmscon chafa
+  cups cups-filters cups-browsed avahi system-config-printer ghostscript kmscon chafa pacman-contrib
 
 systemctl --user enable --now gnome-keyring-daemon.socket
 
