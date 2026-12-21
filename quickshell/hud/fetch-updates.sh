@@ -5,20 +5,21 @@ RAW=""
 RC=0
 RAW=$(checkupdates 2>/dev/null) || RC=$?
 
-# checkupdates exits 2 when there are 0 updates, 0 when updates exist, 1 on error
+ERR=0
 if [ "$RC" -ne 0 ] && [ "$RC" -ne 2 ]; then
-  python3 -c 'import json, datetime; print(json.dumps({"total": 0, "items": [], "checked_at": datetime.datetime.now().strftime("%H:%M"), "error": True}))'
-  exit 0
+  ERR=1
 fi
 
-python3 - "$RAW" <<'PY'
+python3 - "$RAW" "$ERR" <<'PY'
 import datetime
 import json
 import re
+import subprocess
 import sys
 
 raw = sys.argv[1].strip()
-lines = [ln.strip() for ln in raw.splitlines() if ln.strip()] if raw else []
+has_err = sys.argv[2] == "1"
+lines = [ln.strip() for ln in raw.splitlines() if ln.strip()] if (raw and not has_err) else []
 
 
 def split_epoch(v: str):
@@ -80,6 +81,37 @@ def compact_diff(old_v: str, new_v: str) -> str:
     return f"{oc} → {nc}"
 
 
+def count_cmd(args):
+    try:
+        r = subprocess.run(args, capture_output=True, text=True, timeout=5)
+        if r.returncode == 0:
+            return len([l for l in r.stdout.splitlines() if l.strip()])
+    except Exception:
+        pass
+    return 0
+
+
+def get_last_upgrade():
+    try:
+        with open("/var/log/pacman.log", "r", encoding="utf-8", errors="replace") as f:
+            log_lines = f.readlines()
+        for ln in reversed(log_lines):
+            if "[ALPM] upgraded " in ln or "starting full system upgrade" in ln:
+                m = re.match(r"^\[(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})", ln)
+                if m:
+                    dt = datetime.datetime.strptime(m.group(1), "%Y-%m-%dT%H:%M:%S")
+                    today = datetime.date.today()
+                    d = dt.date()
+                    if d == today:
+                        return dt.strftime("TODAY %H:%M")
+                    if d == today - datetime.timedelta(days=1):
+                        return dt.strftime("YESTERDAY %H:%M")
+                    return dt.strftime("%b %d %H:%M").upper()
+    except Exception:
+        pass
+    return "UNKNOWN"
+
+
 parsed = []
 for ln in lines:
     parts = ln.split()
@@ -99,7 +131,11 @@ out = {
     "total": len(parsed),
     "items": parsed,
     "checked_at": datetime.datetime.now().strftime("%H:%M"),
-    "error": False,
+    "error": has_err,
+    "installed": count_cmd(["pacman", "-Qq"]),
+    "explicit": count_cmd(["pacman", "-Qqe"]),
+    "aur": count_cmd(["pacman", "-Qqm"]),
+    "last_upgrade": get_last_upgrade(),
 }
 print(json.dumps(out))
 PY

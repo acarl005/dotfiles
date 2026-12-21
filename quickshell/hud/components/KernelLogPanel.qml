@@ -12,6 +12,7 @@ ChamferPanel {
     property bool ready: false
     property int warnCount: 0
     property int errCount: 0
+    property string bootId: ""
     property var items: []
 
     readonly property int maxRows: 7
@@ -32,7 +33,7 @@ ChamferPanel {
         anchors.right: parent.right
         anchors.rightMargin: 16
         y: 12
-        text: "SYSTEM // LOGS  󰒋"
+        text: "SYSTEM // LOGS 󱞁 "
         color: "#ffffff"
         font.pixelSize: 12
         font.letterSpacing: 2.2
@@ -216,12 +217,12 @@ ChamferPanel {
         anchors.right: parent.right
         anchors.rightMargin: 16
         y: parent.height - 28
-        text: "JOURNAL · BOOT"
+        text: logPanel.bootId
         color: "#ffe8e5"
         opacity: 0.72
         font.family: "Inconsolata Nerd Font"
         font.pixelSize: 11
         font.weight: Font.Bold
-        font.letterSpacing: 1.2
+        font.letterSpacing: 0.8
     }
 }

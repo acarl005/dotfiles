@@ -84,12 +84,17 @@ ShellRoot {
     property bool updatesReady: false
     property bool updatesError: false
     property int updatesTotal: 0
+    property int updatesInstalled: 0
+    property int updatesExplicit: 0
+    property int updatesAur: 0
+    property string updatesLastUpgrade: ""
     property string updatesCheckedAt: ""
     property var updatesItems: []
 
     property bool kernelLogReady: false
     property int kernelLogWarn: 0
     property int kernelLogErr: 0
+    property string kernelBootId: ""
     property var kernelLogItems: []
 
     readonly property bool desktopCovered: {
@@ -335,6 +340,10 @@ ShellRoot {
                 try {
                     const u = JSON.parse(line);
                     root.updatesTotal = u.total || 0;
+                    root.updatesInstalled = u.installed || 0;
+                    root.updatesExplicit = u.explicit || 0;
+                    root.updatesAur = u.aur || 0;
+                    root.updatesLastUpgrade = u.last_upgrade || "";
                     root.updatesCheckedAt = u.checked_at || "";
                     root.updatesItems = u.items || [];
                     root.updatesError = Boolean(u.error);
@@ -364,6 +373,7 @@ ShellRoot {
                     root.kernelLogItems = k.items || [];
                     root.kernelLogWarn = k.warn || 0;
                     root.kernelLogErr = k.err || 0;
+                    root.kernelBootId = k.boot_id || "";
                     root.kernelLogReady = true;
                 } catch (e) {}
             }
@@ -415,7 +425,7 @@ ShellRoot {
                     x: 40
                     y: 100
                     isLeft: true
-                    title: "  AUDIO // VOL"
+                    title: " AUDIO // VOL"
                     value: root.volumeVal
                     valueText: root.volumeMuted ? "MUTED" : (Math.round(root.volumeVal * 100) + "%")
                     subText: "PIPEWIRE"
@@ -425,7 +435,7 @@ ShellRoot {
                     x: 2330
                     y: 100
                     isLeft: false
-                    title: "POWER // BAT  "
+                    title: "POWER // BAT  "
                     value: root.batPct / 100.0
                     valueText: root.batPct + "%" + (root.batStatus === "Charging" ? " 󱐋" : "")
                     subText: root.batStatus === "Charging" ? "AC · CHG" : (root.batStatus === "Full" ? "AC · FULL" : "BAT · " + root.powerW.toFixed(1) + "W")
@@ -438,6 +448,10 @@ ShellRoot {
                     hasError: root.updatesError
                     paused: root.desktopCovered
                     totalCount: root.updatesTotal
+                    installedCount: root.updatesInstalled
+                    explicitCount: root.updatesExplicit
+                    aurCount: root.updatesAur
+                    lastUpgrade: root.updatesLastUpgrade
                     checkedAt: root.updatesCheckedAt
                     items: root.updatesItems
                 }
@@ -448,6 +462,7 @@ ShellRoot {
                     ready: root.kernelLogReady
                     warnCount: root.kernelLogWarn
                     errCount: root.kernelLogErr
+                    bootId: root.kernelBootId
                     items: root.kernelLogItems
                 }
 

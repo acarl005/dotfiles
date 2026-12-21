@@ -123,9 +123,16 @@ finally:
     except Exception:
         proc.kill()
 
+try:
+    with open("/proc/sys/kernel/random/boot_id", "r", encoding="utf-8") as f:
+        boot_id = f.read().strip().replace("-", "").upper()
+except Exception:
+    boot_id = ""
+
 print(json.dumps({
     "items": entries,
     "warn": warn_count,
     "err": err_count,
+    "boot_id": boot_id,
 }))
 PY
