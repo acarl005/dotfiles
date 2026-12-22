@@ -191,6 +191,8 @@ sudo mkdir -p /usr/share/sysc-greet/themes
 sudo cp -f "$DIR/sysc-greet/themes/cyberdream.toml" /usr/share/sysc-greet/themes/cyberdream.toml
 sudo cp -f "$DIR/sysc-greet/hyprland-greeter-mirror.lua" /etc/greetd/hyprland-greeter-mirror.lua
 sudo sed -i 's|/etc/greetd/hyprland-greeter-config\.lua|/etc/greetd/hyprland-greeter-mirror.lua|g' /etc/greetd/config.toml
+sudo install -d -o greeter -g greeter /var/lib/greeter/.config/xdg-desktop-portal
+sudo install -Dm644 -o greeter -g greeter "$DIR/sysc-greet/portals.conf" /var/lib/greeter/.config/xdg-desktop-portal/portals.conf
 
 gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
 gsettings set org.gnome.desktop.interface icon-theme 'Adwaita-pink'
