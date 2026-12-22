@@ -102,26 +102,29 @@ ShellRoot {
         return ws ? Boolean(ws.hasFullscreen) : false;
     }
 
+    readonly property bool cavaPaused: desktopCovered || volumeMuted
+
     onDesktopCoveredChanged: {
         if (telemetryProc.running) {
             telemetryProc.write(desktopCovered ? "pause\n" : "resume\n");
         }
-        syncCavaProcess();
         if (!desktopCovered && !kernelLogProc.running) {
             kernelLogProc.running = true;
         }
     }
 
+    onCavaPausedChanged: syncCavaProcess()
+
     readonly property var defaultAudioSink: Pipewire.defaultAudioSink
     onDefaultAudioSinkChanged: {
-        if (defaultAudioSink && !desktopCovered && !cavaProc.running) {
+        if (defaultAudioSink && !cavaPaused && !cavaProc.running) {
             cavaRestartTimer.retryMs = 1000;
             syncCavaProcess();
         }
     }
 
     function syncCavaProcess() {
-        if (desktopCovered) {
+        if (cavaPaused) {
             cavaRestartTimer.stop();
             cavaProc.running = false;
             cavaActive = false;
@@ -247,7 +250,7 @@ ShellRoot {
         interval: retryMs
         repeat: false
         onTriggered: {
-            if (!root.desktopCovered && !cavaProc.running) {
+            if (!root.cavaPaused && !cavaProc.running) {
                 cavaProc.running = true;
             }
         }
@@ -291,7 +294,7 @@ ShellRoot {
         onExited: (exitCode, exitStatus) => {
             root.cavaActive = false;
             root.cavaBars = [];
-            if (!root.desktopCovered) {
+            if (!root.cavaPaused) {
                 console.warn("hud: cava exited (code=" + exitCode + "), retrying in " + cavaRestartTimer.retryMs + "ms");
                 cavaRestartTimer.interval = cavaRestartTimer.retryMs;
                 cavaRestartTimer.retryMs = Math.min(5000, cavaRestartTimer.retryMs * 2);
@@ -419,6 +422,7 @@ ShellRoot {
 
                 StaticBackdrop {
                     anchors.fill: parent
+                    muted: root.volumeMuted
                 }
 
                 CanopyLadder {

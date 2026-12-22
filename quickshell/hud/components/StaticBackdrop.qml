@@ -8,8 +8,12 @@ Canvas {
     renderTarget: Canvas.Image
     renderStrategy: Canvas.Threaded
 
+    property bool muted: false
+    onMutedChanged: requestPaint()
+
     readonly property string colLavender: "#d08fff"
     readonly property string colCoral: "#ff6e5e"
+    readonly property string colMuted: "#7b8496"
     readonly property string colText: "#ffe8e5"
     readonly property string colSurface: "#160f1a"
 
@@ -148,13 +152,15 @@ Canvas {
         // Center tick ruler & chevrons
         const baseY = 1368;
         const rulerY = 1384;
-        strokePath(ctx, [[955, baseY + 2], [1605, baseY + 2]], colLavender, 1.2, 0.32);
+        const tickPrimary = backdrop.muted ? colMuted : colCoral;
+        const tickSecondary = backdrop.muted ? colMuted : colLavender;
+        strokePath(ctx, [[955, baseY + 2], [1605, baseY + 2]], tickSecondary, 1.2, 0.32);
 
         for (let ci = 0; ci < 3; ci++) {
             const oxL = 930 + ci * 11;
-            strokePath(ctx, [[oxL, rulerY - 9], [oxL + 7, rulerY], [oxL, rulerY + 9]], colCoral, 2.0, 0.38 + ci * 0.25);
+            strokePath(ctx, [[oxL, rulerY - 9], [oxL + 7, rulerY], [oxL, rulerY + 9]], tickPrimary, 2.0, 0.38 + ci * 0.25);
             const oxR = 1630 - ci * 11;
-            strokePath(ctx, [[oxR, rulerY - 9], [oxR - 7, rulerY], [oxR, rulerY + 9]], colCoral, 2.0, 0.38 + ci * 0.25);
+            strokePath(ctx, [[oxR, rulerY - 9], [oxR - 7, rulerY], [oxR, rulerY + 9]], tickPrimary, 2.0, 0.38 + ci * 0.25);
         }
         const rx1 = 985, rx2 = 1575, ticks = 40;
         for (let t = 0; t <= ticks; t++) {
@@ -165,7 +171,7 @@ Canvas {
             strokePath(
                 ctx,
                 [[tx, rulerY - th / 2], [tx, rulerY + th / 2]],
-                major ? colCoral : colLavender,
+                major ? tickPrimary : tickSecondary,
                 major ? 1.6 : 1.0,
                 major ? 0.85 : (mid ? 0.50 : 0.26)
             );
