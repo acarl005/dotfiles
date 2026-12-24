@@ -186,7 +186,7 @@ ChamferPanel {
         spacing: 12
 
         Text {
-            text: "WARN: " + logPanel.warnCount
+            text: "󰀪 WARN: " + logPanel.warnCount
             color: logPanel.warnCount > 0 ? "#ffbd5e" : "#5eff6c"
             opacity: 0.88
             font.family: "Inconsolata Nerd Font"
@@ -203,7 +203,7 @@ ChamferPanel {
             font.weight: Font.Bold
         }
         Text {
-            text: "ERR: " + logPanel.errCount
+            text: "󰅚 ERR: " + logPanel.errCount
             color: logPanel.errCount > 0 ? "#ff6e5e" : "#5eff6c"
             opacity: 0.88
             font.family: "Inconsolata Nerd Font"
@@ -217,7 +217,7 @@ ChamferPanel {
         anchors.right: parent.right
         anchors.rightMargin: 16
         y: parent.height - 28
-        text: logPanel.bootId
+        text: logPanel.bootId ? "󰐥 BOOT: " + logPanel.bootId : ""
         color: "#ffe8e5"
         opacity: 0.72
         font.family: "Inconsolata Nerd Font"

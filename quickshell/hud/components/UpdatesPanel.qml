@@ -59,7 +59,7 @@ ChamferPanel {
               ? "CHECKING..."
               : (updPanel.hasError
                  ? "OFFLINE"
-                 : (updPanel.totalCount === 0 ? "UP-TO-DATE" : (updPanel.totalCount + " PENDING")))
+                 : (updPanel.totalCount === 0 ? "󰄬 UP-TO-DATE" : (updPanel.totalCount + " PENDING")))
         color: !updPanel.ready
                ? "#d08fff"
                : (updPanel.hasError
