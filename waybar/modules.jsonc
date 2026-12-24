@@ -85,6 +85,14 @@
     "on-click": "killall -s SIGINT wf-recorder",
     "format": "{}",
   },
+  "custom/nightlight": {
+    "exec": "$HOME/.config/waybar/scripts/nightlight.sh",
+    "return-type": "json",
+    "interval": 60,
+    "signal": 8,
+    "on-click": "$HOME/.config/waybar/scripts/nightlight.sh toggle",
+    "format": "{}",
+  },
   "clock": {
     "format-alt": "󰥔 {0:%H:%M:%S}",
     "interval": 1,

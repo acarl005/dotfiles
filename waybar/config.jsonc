@@ -21,6 +21,7 @@
     "bluetooth",
     "network",
     "wireplumber",
+    "custom/nightlight",
     "clock",
   ],
 }

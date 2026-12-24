@@ -75,7 +75,8 @@ window#waybar.empty #window {
 #network,
 #clock,
 #bluetooth,
-#wireplumber {
+#wireplumber,
+#custom-nightlight {
   background-color: @surface;
   border-radius: 999px;
   box-shadow: 0px 0px 6px 3px @shadow inset;
@@ -85,7 +86,8 @@ window#waybar.empty #window {
 #network,
 #wireplumber,
 #bluetooth,
-#clock {
+#clock,
+#custom-nightlight {
   padding: 0 8px;
 }
 
