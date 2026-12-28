@@ -45,7 +45,7 @@ sudo pacman -Syu kitty ghostty fish neovim man-pages man-db hyprland hyprpm hypr
   eza ripgrep fd fzf zoxide tldr bat onefetch jq jless starship rustup git-delta ttf-inconsolata ttf-inconsolata-nerd yazi ristretto mpv vlc vlc-plugin-ffmpeg less unzip \
   fastfetch greetd gnome-themes-extra swaync swayosd gvfs grim slurp blueman wiremix resvg socat network-manager-applet inetutils python-pipx wf-recorder spotify-launcher \
   noto-fonts-emoji adobe-source-han-sans-cn-fonts fcitx5 fcitx5-configtool fcitx5-chinese-addons keyd quickshell cava qt5ct qt6ct gnome-keyring libsecret v4l-utils \
-  cups cups-filters avahi system-config-printer ghostscript evince kmscon chafa pacman-contrib
+  cups cups-filters avahi system-config-printer ghostscript evince kmscon chafa pacman-contrib net-tools snapshot
 
 systemctl --user enable --now gnome-keyring-daemon.socket
 
@@ -80,6 +80,9 @@ sudo ln -fs /usr/bin/ghostty /usr/bin/gnome-terminal
 mkdir -p ~/.config/fcitx5/
 ln -fs "$DIR/fcitx5.profile" ~/.config/fcitx5/profile
 ln -fs "$DIR/chrome-flags.conf" ~/.config/chrome-flags.conf
+
+mkdir -p ~/Desktop ~/Documents ~/Downloads ~/Pictures ~/Videos
+ln -fs "$DIR/user-dirs.dirs" ~/.config/user-dirs.dirs
 
 sudo cp "$DIR/grub/space.jpg" /boot/grub
 sudo grub-mkfont -s 32 -o /boot/grub/fonts/Inconsolata32.pf2 /usr/share/fonts/TTF/Inconsolata-Regular.ttf

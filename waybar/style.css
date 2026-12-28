@@ -50,9 +50,17 @@ button.hosting-monitor {
 
 tooltip {
   opacity: 1;
-  background-color: alpha(#000000, 0.8);
-  text-shadow: none;
+  background-color: alpha(#000000, 0.9);
+  border: 1px solid alpha(@lavender, 0.35);
   border-radius: 8px;
+  text-shadow:
+    0px 0px 4px @red,
+    0px 0px 8px @brightRed;
+}
+
+tooltip label {
+  padding: 8px 12px;
+  font-weight: normal;
 }
 
 window#waybar.empty #window {
@@ -72,22 +80,22 @@ window#waybar.empty #window {
 
 #workspaces,
 #custom-appmenu,
-#network,
 #clock,
 #bluetooth,
 #wireplumber,
-#custom-nightlight {
+#custom-nightlight,
+#tray {
   background-color: @surface;
   border-radius: 999px;
   box-shadow: 0px 0px 6px 3px @shadow inset;
   text-shadow: 0px 0px 2px @red;
 }
 
-#network,
 #wireplumber,
 #bluetooth,
 #clock,
-#custom-nightlight {
+#custom-nightlight,
+#tray {
   padding: 0 8px;
 }
 
@@ -161,4 +169,93 @@ window#waybar.empty #window {
 
 label:focus {
   background-color: @activeBg;
+}
+
+menu {
+  background-color: alpha(#000000, 0.9);
+  border: 1px solid alpha(@lavender, 0.35);
+  border-radius: 8px;
+  padding: 6px;
+  text-shadow: 0px 0px 2px @red;
+}
+
+menu > menuitem {
+  padding: 6px 10px;
+  border-radius: 6px;
+  color: @text;
+  font-weight: normal;
+}
+
+menu > menuitem:hover {
+  background-color: @activeBg;
+  color: @activeFg;
+}
+
+menu > menuitem:hover > label,
+menu > menuitem:hover > box > label,
+menu > menuitem:hover > arrow {
+  color: @activeFg;
+  text-shadow: none;
+}
+
+menu > menuitem:disabled,
+menu > menuitem:disabled > label,
+menu > menuitem:disabled > box > label {
+  color: alpha(@text, 0.45);
+}
+
+menu > menuitem image {
+  margin-right: 8px;
+}
+
+menu > menuitem > arrow {
+  min-width: 12px;
+  min-height: 12px;
+  margin-left: 8px;
+  -gtk-icon-source: -gtk-icontheme("pan-end-symbolic");
+}
+
+menu > menuitem > check,
+menu > menuitem > radio {
+  min-width: 14px;
+  min-height: 14px;
+  margin-right: 8px;
+  border: 1px solid alpha(@text, 0.5);
+  border-radius: 3px;
+}
+
+menu > menuitem > radio {
+  border-radius: 999px;
+}
+
+menu > menuitem:hover > check,
+menu > menuitem:hover > radio {
+  border-color: @activeFg;
+}
+
+menu > menuitem > check:checked {
+  -gtk-icon-source: -gtk-icontheme("object-select-symbolic");
+  color: @activeFg;
+  background-color: @magenta;
+  border-color: @magenta;
+}
+
+menu > menuitem > radio:checked {
+  -gtk-icon-source: -gtk-icontheme("radio-checked-symbolic");
+  color: @activeFg;
+  background-color: @magenta;
+  border-color: @magenta;
+}
+
+menu > menuitem:hover > check:checked,
+menu > menuitem:hover > radio:checked {
+  color: @magenta;
+  background-color: @activeFg;
+  border-color: @activeFg;
+}
+
+menu separator {
+  min-height: 1px;
+  margin: 4px 6px;
+  background-color: alpha(@lavender, 0.25);
 }

@@ -7,6 +7,7 @@
 @define-color activeFg #000000;
 @define-color selected_bg_color @magenta;
 @define-color theme_selected_bg_color @magenta;
+@define-color theme_unfocused_selected_bg_color @magenta;
 
 @define-color shadow alpha(@lavender, 0.25);
 

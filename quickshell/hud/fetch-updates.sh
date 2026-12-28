@@ -42,6 +42,20 @@ def clean_base(b: str) -> str:
     return b
 
 
+def version_nums(base: str):
+    cleaned = clean_base(base)
+    m = re.match(
+        r"^((?:19|20)\d{2})(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?=\D|$)(.*)$",
+        cleaned,
+    )
+    if m:
+        year, month, day, rest = m.groups()
+        return [int(year), int(month), int(day)] + [
+            int(x) for x in re.findall(r"\d+", rest)
+        ]
+    return [int(x) for x in re.findall(r"\d+", cleaned)]
+
+
 def classify_bump(old_v: str, new_v: str) -> str:
     if not old_v:
         return "patch"
@@ -54,8 +68,8 @@ def classify_bump(old_v: str, new_v: str) -> str:
     if o_base == n_base:
         return "rel"
 
-    o_nums = [int(x) for x in re.findall(r"\d+", clean_base(o_base))]
-    n_nums = [int(x) for x in re.findall(r"\d+", clean_base(n_base))]
+    o_nums = version_nums(o_base)
+    n_nums = version_nums(n_base)
     max_len = max(len(o_nums), len(n_nums))
     for i in range(max_len):
         ov = o_nums[i] if i < len(o_nums) else 0

@@ -19,19 +19,6 @@
     "format": "{name}",
     "move-to-monitor": true,
   },
-  "network": {
-    "format": "{ifname}",
-    "format-wifi": "  {signalStrength}%",
-    "format-ethernet": " ",
-    "format-disconnected": "󰖪 ",
-    "tooltip-format": "  {ifname} via {gwaddri}",
-    "tooltip-format-wifi": "   {essid} ({signalStrength}%)  {bandwidthDownBytes}  {bandwidthUpBytes}",
-    "tooltip-format-ethernet": "  {ifname} ({ipaddr}/{cidr})  {bandwidthDownBytes}  {bandwidthUpBytes}",
-    "tooltip-format-disconnected": "Disconnected",
-    "max-length": 50,
-    "interval": 1,
-    "on-click": "ghostty -e sh -c 'nmtui-go || nmtui'",
-  },
   "bluetooth": {
     "format-off": "",
     "format-disabled": "󰂲",
@@ -93,15 +80,32 @@
     "on-click": "$HOME/.config/waybar/scripts/nightlight.sh toggle",
     "format": "{}",
   },
+  "tray": {
+    "icon-size": 16,
+    "spacing": 8,
+    "ignore-list": ["blueman", "Fcitx", "chrome_status_icon"],
+  },
   "clock": {
     "format-alt": "󰥔 {0:%H:%M:%S}",
     "interval": 1,
     "format": "󰥔 {0:%H:%M}  {0:%m/%d}",
-    "tooltip-format": "{calendar}",
+    "tooltip-format": "<tt>{calendar}</tt>",
     "calendar": {
+      "mode": "month",
+      "mode-mon-col": 3,
+      "on-scroll": 1,
       "format": {
+        "months": "<span color='#ffe8e5'><b>{}</b></span>",
+        "weekdays": "<span color='#ff9a8f'><b>{}</b></span>",
+        "days": "<span color='#ffe8e5'>{}</span>",
         "today": "<span color='#ff6e5e'><b><u>{}</u></b></span>",
       },
+    },
+    "actions": {
+      "on-click-right": "mode",
+      "on-click-middle": "shift_reset",
+      "on-scroll-up": "shift_up",
+      "on-scroll-down": "shift_down",
     },
   },
 }

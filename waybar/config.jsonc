@@ -19,7 +19,7 @@
     "custom/recording",
     "group/hardware",
     "bluetooth",
-    "network",
+    "tray",
     "wireplumber",
     "custom/nightlight",
     "clock",

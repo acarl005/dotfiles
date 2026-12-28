@@ -220,7 +220,7 @@ bind(
 	"Screenshots & Recording",
 	"Print",
 	hl.dsp.exec_cmd(
-		'mkdir -p "$HOME/pictures/screenshots" && f="$HOME/pictures/screenshots/$(date --iso-8601=seconds).png" && grim "$f" && wl-copy -t image/png < "$f"'
+		'mkdir -p "$HOME/Pictures/screenshots" && f="$HOME/Pictures/screenshots/$(date --iso-8601=seconds).png" && grim "$f" && wl-copy -t image/png < "$f"'
 	),
 	"Screenshot (full screen)"
 )
@@ -228,7 +228,7 @@ bind(
 	"Screenshots & Recording",
 	"SHIFT + Print",
 	hl.dsp.exec_cmd(
-		'mkdir -p "$HOME/pictures/screenshots" && g="$(slurp)" && f="$HOME/pictures/screenshots/$(date --iso-8601=seconds).png" && grim -g "$g" "$f" && wl-copy -t image/png < "$f"'
+		'mkdir -p "$HOME/Pictures/screenshots" && g="$(slurp)" && f="$HOME/Pictures/screenshots/$(date --iso-8601=seconds).png" && grim -g "$g" "$f" && wl-copy -t image/png < "$f"'
 	),
 	"Screenshot (region)"
 )
@@ -239,9 +239,9 @@ bind(
 	"Screenshots & Recording",
 	"CTRL + Print",
 	hl.dsp.exec_cmd(
-		"pidof wf-recorder && killall -s SIGINT wf-recorder || (mkdir -p $HOME/pictures/recordings && wf-recorder "
+		"pidof wf-recorder && killall -s SIGINT wf-recorder || (mkdir -p $HOME/Videos/recordings && wf-recorder "
 			.. wf_recorder_args
-			.. " -f $HOME/pictures/recordings/$(date --iso-8601=seconds).mp4)"
+			.. " -f $HOME/Videos/recordings/$(date --iso-8601=seconds).mp4)"
 	),
 	"Record screen (toggle)"
 )
@@ -249,9 +249,9 @@ bind(
 	"Screenshots & Recording",
 	"CTRL + SHIFT + Print",
 	hl.dsp.exec_cmd(
-		"pidof wf-recorder && killall -s SIGINT wf-recorder || (mkdir -p $HOME/pictures/recordings && wf-recorder "
+		"pidof wf-recorder && killall -s SIGINT wf-recorder || (mkdir -p $HOME/Videos/recordings && wf-recorder "
 			.. wf_recorder_args
-			.. ' -g "$(slurp)" -f $HOME/pictures/recordings/$(date --iso-8601=seconds).mp4)'
+			.. ' -g "$(slurp)" -f $HOME/Videos/recordings/$(date --iso-8601=seconds).mp4)'
 	),
 	"Record region (toggle)"
 )
@@ -592,6 +592,7 @@ local workspace_icons = {
 	["mpv"] = " ",
 	["qvidcap"] = " ",
 	["com.obsproject.studio"] = " ",
+	["org.gnome.snapshot"] = "󰄀 ",
 	["audacity"] = " ",
 	["blueman-manager"] = " ",
 	["neovide"] = " ",
