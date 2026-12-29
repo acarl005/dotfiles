@@ -51,6 +51,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd('PATH="$HOME/.config/swayosd/bin:$PATH" swayosd-server')
 	hl.exec_cmd("qs -c alt-tab")
 	hl.exec_cmd("qs -c cheatsheet -n")
+	hl.exec_cmd("qs -c capture -n")
 	hl.exec_cmd("qs -c hud")
 	hl.exec_cmd("qs -c dock")
 	-- TODO: do this better.
@@ -215,47 +216,6 @@ bind(
 bind("Applications", mainMod .. " + E", hl.dsp.exec_cmd("thunar"), "File manager (Thunar)")
 bind("Applications", mainMod .. " + H", hl.dsp.exec_cmd("google-chrome-stable"), "Browser (Chrome)")
 
--- Screenshots & Recording
-bind(
-	"Screenshots & Recording",
-	"Print",
-	hl.dsp.exec_cmd(
-		'mkdir -p "$HOME/Pictures/screenshots" && f="$HOME/Pictures/screenshots/$(date --iso-8601=seconds).png" && grim "$f" && wl-copy -t image/png < "$f"'
-	),
-	"Screenshot (full screen)"
-)
-bind(
-	"Screenshots & Recording",
-	"SHIFT + Print",
-	hl.dsp.exec_cmd(
-		'mkdir -p "$HOME/Pictures/screenshots" && g="$(slurp)" && f="$HOME/Pictures/screenshots/$(date --iso-8601=seconds).png" && grim -g "$g" "$f" && wl-copy -t image/png < "$f"'
-	),
-	"Screenshot (region)"
-)
-local wf_recorder_args =
-	'-r 60 -F "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" -p x264-params=fullrange=off:colormatrix=bt709:colorprim=bt709:transfer=bt709'
-
-bind(
-	"Screenshots & Recording",
-	"CTRL + Print",
-	hl.dsp.exec_cmd(
-		"pidof wf-recorder && killall -s SIGINT wf-recorder || (mkdir -p $HOME/Videos/recordings && wf-recorder "
-			.. wf_recorder_args
-			.. " -f $HOME/Videos/recordings/$(date --iso-8601=seconds).mp4)"
-	),
-	"Record screen (toggle)"
-)
-bind(
-	"Screenshots & Recording",
-	"CTRL + SHIFT + Print",
-	hl.dsp.exec_cmd(
-		"pidof wf-recorder && killall -s SIGINT wf-recorder || (mkdir -p $HOME/Videos/recordings && wf-recorder "
-			.. wf_recorder_args
-			.. ' -g "$(slurp)" -f $HOME/Videos/recordings/$(date --iso-8601=seconds).mp4)'
-	),
-	"Record region (toggle)"
-)
-
 -- Switch workspaces, move active window/workspace across workspaces and monitors with [0-9]
 for i = 1, 10 do
 	local key = i % 10 -- 10 maps to key 0
@@ -416,6 +376,14 @@ bind(
 		"qs ipc -c dock call dock toggle || (qs -c dock -d && sleep 0.3 && qs ipc -c dock call dock toggle)"
 	),
 	"Toggle dock"
+)
+bind(
+	"System & UI",
+	"Print",
+	hl.dsp.exec_cmd(
+		"qs ipc -c capture call capture toggle || (qs -c capture -n -d && sleep 0.3 && qs ipc -c capture call capture toggle)"
+	),
+	"Screenshot & recording menu (or stop recording)"
 )
 bind(
 	"System & UI",

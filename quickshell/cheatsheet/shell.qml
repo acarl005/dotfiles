@@ -163,8 +163,6 @@ ShellRoot {
             return "";
         case "Workspaces & Monitors":
             return "󰍹";
-        case "Screenshots & Recording":
-            return "󰄀";
         case "System & UI":
             return "";
         default:

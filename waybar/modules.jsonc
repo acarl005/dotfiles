@@ -83,7 +83,7 @@
   "tray": {
     "icon-size": 16,
     "spacing": 8,
-    "ignore-list": ["blueman", "Fcitx", "chrome_status_icon"],
+    "ignore-list": ["blueman", "Fcitx", "chrome_status_icon", "1Password_status_icon"],
   },
   "clock": {
     "format-alt": "󰥔 {0:%H:%M:%S}",
